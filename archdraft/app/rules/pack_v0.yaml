@@ -1,0 +1,76 @@
+meta:
+  version: "0.1.0"
+  description: "Minimal rule pack for architectural plan drafting"
+  standards_ref: "GB/T 50001-2017"
+
+layers:
+  A-WALL:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.4
+    description: "Walls - structural and partition"
+  A-DOOR:
+    color: 2
+    linetype: CONTINUOUS
+    lineweight: 0.2
+    description: "Doors and door swings"
+  A-WIND:
+    color: 4
+    linetype: CONTINUOUS
+    lineweight: 0.2
+    description: "Windows"
+  A-AXIS:
+    color: 1
+    linetype: DASHDOT
+    lineweight: 0.15
+    description: "Axis grid lines"
+  A-DIM:
+    color: 3
+    linetype: CONTINUOUS
+    lineweight: 0.15
+    description: "Dimension lines"
+  A-TEXT:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.15
+    description: "Text and labels"
+  A-TITLE:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.3
+    description: "Title block"
+
+linetypes:
+  CONTINUOUS:
+    dxf_name: CONTINUOUS
+    description: "Continuous _______"
+  DASHED:
+    dxf_name: DASHED
+    description: "Dashed __ __ __ __"
+  DASHDOT:
+    dxf_name: DASHDOT
+    description: "Dash-dot __ . __ . __"
+
+text_heights:
+  dimension: 2.5
+  room_label: 3.5
+  title: 5.0
+
+wall_types:
+  external:
+    thickness_mm: 240
+    description: "Exterior load-bearing wall"
+  internal:
+    thickness_mm: 120
+    description: "Interior partition wall"
+  party:
+    thickness_mm: 200
+    description: "Party wall between units"
+
+title_block:
+  project_name: "ARCHDRAFT PROJECT"
+  scale: "1:100"
+  units: "mm"
+  date_field: true
+  drawn_by: "ArchDraft-AI"
+  checked_by: "________"
