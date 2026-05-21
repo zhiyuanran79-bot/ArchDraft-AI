@@ -26,6 +26,7 @@ async def create_job(building: BuildingModel):
     return {
         "job_id": job_id,
         "dxf_path": os.path.abspath(result["dxf_path"]),
+        "preview_path": os.path.abspath(result["preview_path"]),
         "json_path": os.path.abspath(result["json_path"]),
         "rules_path": os.path.abspath(result["rules_path"]),
         "checklist_path": os.path.abspath(result["checklist_path"]),
@@ -59,6 +60,7 @@ async def create_job_from_image(
             "job_id": job_id,
             "vlm_mode": VLM_MODE,
             "dxf_path": os.path.abspath(result["dxf_path"]),
+            "preview_path": os.path.abspath(result["preview_path"]),
             "json_path": os.path.abspath(result["json_path"]),
             "rules_path": os.path.abspath(result["rules_path"]),
             "checklist_path": os.path.abspath(result["checklist_path"]),

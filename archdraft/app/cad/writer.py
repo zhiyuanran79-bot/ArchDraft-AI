@@ -4,6 +4,7 @@ import json
 from datetime import datetime
 import ezdxf
 from ezdxf import units
+from ezdxf.addons.drawing import matplotlib as dxf_preview
 from app.rules.engine import RuleEngine
 
 # Drawing constants (mm at 1:1 scale)
@@ -204,10 +205,23 @@ class DXFWriter:
         ).set_placement((TITLE_BLOCK_MARGIN_X, TITLE_BLOCK_MARGIN_Y))
 
 
+def _render_preview(doc, output_dir):
+    """Render DXF to PNG preview using matplotlib backend (ezdxf 1.2.0 API)."""
+    preview_path = os.path.join(output_dir, "plan_preview.png")
+    dxf_preview.qsave(
+        doc.modelspace(), preview_path,
+        dpi=150, backend="agg",
+        bg="#FFFFFF", fg="#000000",
+    )
+    return preview_path
+
+
 def _export_artifacts(building_model, writer, output_dir, assumptions):
-    """Write all output files: DXF, JSON, checklist, disclaimer."""
+    """Write all output files: DXF, JSON, checklist, disclaimer, preview."""
     dxf_path = os.path.join(output_dir, "plan.dxf")
     writer.doc.saveas(dxf_path)
+
+    preview_path = _render_preview(writer.doc, output_dir)
 
     json_path = os.path.join(output_dir, "extracted.json")
     with open(json_path, "w") as f:
@@ -250,7 +264,7 @@ def _export_artifacts(building_model, writer, output_dir, assumptions):
         with open(disclaimer_path, "w") as f:
             f.write(disclaimer_text)
 
-    return dxf_path, json_path, rules_path, checklist_path, disclaimer_path
+    return dxf_path, preview_path, json_path, rules_path, checklist_path, disclaimer_path
 
 
 def generate_dxf(building_model, output_dir, job_id):
@@ -282,12 +296,13 @@ def generate_dxf(building_model, output_dir, job_id):
         "door swing direction defaulted — verify against egress requirements",
     ])
 
-    dxf_path, json_path, rules_path, checklist_path, disclaimer_path = _export_artifacts(
+    dxf_path, preview_path, json_path, rules_path, checklist_path, disclaimer_path = _export_artifacts(
         building_model, writer, output_dir, assumptions
     )
 
     return {
         "dxf_path": dxf_path,
+        "preview_path": preview_path,
         "json_path": json_path,
         "rules_path": rules_path,
         "checklist_path": checklist_path,
