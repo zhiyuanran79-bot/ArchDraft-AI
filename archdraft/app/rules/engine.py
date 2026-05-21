@@ -6,7 +6,7 @@ class RuleEngine:
     def __init__(self, pack_path=None):
         if pack_path is None:
             pack_path = os.path.join(os.path.dirname(__file__), "pack_v0.yaml")
-        with open(pack_path, "r") as f:
+        with open(pack_path, "r", encoding="utf-8") as f:
             self.rules = yaml.safe_load(f)
 
     def get_layer(self, name):
