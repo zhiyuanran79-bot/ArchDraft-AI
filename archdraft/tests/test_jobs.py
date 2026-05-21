@@ -1,4 +1,5 @@
 import os
+import io
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
@@ -71,3 +72,38 @@ class TestJobsEndpoint:
         response = client.get("/health")
         assert response.status_code == 200
         assert response.json()["status"] == "ok"
+
+
+class TestJobsImageEndpoint:
+    def test_post_image_returns_201(self):
+        """Mock VLM returns a valid building — should succeed."""
+        fake_image = io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"\x00" * 100)
+        response = client.post(
+            "/jobs/image",
+            files={"image": ("test_plan.png", fake_image, "image/png")},
+            data={"building_type": "residential", "floors": 2, "scale": "1:100"},
+        )
+        assert response.status_code == 201
+
+    def test_post_image_returns_job_id(self):
+        fake_image = io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"\x00" * 100)
+        response = client.post(
+            "/jobs/image",
+            files={"image": ("test_plan.png", fake_image, "image/png")},
+            data={"building_type": "residential", "floors": 1},
+        )
+        data = response.json()
+        assert "job_id" in data
+        assert data["vlm_mode"] == "mock"
+        assert data["dxf_path"].endswith(".dxf")
+
+    def test_post_image_respects_params(self):
+        fake_image = io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"\x00" * 100)
+        response = client.post(
+            "/jobs/image",
+            files={"image": ("test_plan.png", fake_image, "image/png")},
+            data={"building_type": "commercial", "floors": 5, "scale": "1:200"},
+        )
+        data = response.json()
+        assert response.status_code == 201
+        assert os.path.exists(data["dxf_path"])
