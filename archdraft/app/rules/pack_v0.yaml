@@ -34,6 +34,16 @@ layers:
     linetype: CONTINUOUS
     lineweight: 0.15
     description: "Text and labels"
+  A-AXIS-TEXT:
+    color: 1
+    linetype: CONTINUOUS
+    lineweight: 0.15
+    description: "Axis labels"
+  A-AXIS-CIRC:
+    color: 1
+    linetype: CONTINUOUS
+    lineweight: 0.15
+    description: "Axis circle markers"
   A-TITLE:
     color: 7
     linetype: CONTINUOUS

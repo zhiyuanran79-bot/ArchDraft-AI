@@ -73,6 +73,33 @@ class TestDXFWriter:
         msp = writer.doc.modelspace()
         assert len(list(msp)) > 10
 
+    def test_axis_grid_creates_circles(self, writer):
+        walls = SAMPLE_BUILDING.walls
+        writer.add_axis_grid(walls)
+        msp = writer.doc.modelspace()
+        circles = list(msp.query("CIRCLE"))
+        assert len(circles) >= 4
+
+    def test_axis_grid_creates_text(self, writer):
+        walls = SAMPLE_BUILDING.walls
+        writer.add_axis_grid(walls)
+        msp = writer.doc.modelspace()
+        texts = [e for e in msp if e.dxftype() == "TEXT" and e.dxf.layer == "A-AXIS-TEXT"]
+        assert len(texts) >= 4
+
+    def test_dimension_lines_exist(self, writer):
+        writer.add_dimension_lines(SAMPLE_BUILDING.walls, SAMPLE_BUILDING.openings)
+        msp = writer.doc.modelspace()
+        dim_lines = [e for e in msp if e.dxf.layer == "A-DIM"]
+        assert len(dim_lines) >= 4
+
+    def test_opening_tags_exist(self, writer):
+        writer.add_opening_tags(SAMPLE_BUILDING.openings, SAMPLE_BUILDING.walls)
+        msp = writer.doc.modelspace()
+        texts = [e for e in msp if e.dxftype() == "TEXT"]
+        tag_texts = [e for e in texts if hasattr(e, 'dxf') and hasattr(e.dxf, 'text') and (e.dxf.text.startswith('M-') or e.dxf.text.startswith('C-'))]
+        assert len(tag_texts) >= 2
+
 
 class TestGenerateDXF:
     def test_generates_file(self, tmp_path):
