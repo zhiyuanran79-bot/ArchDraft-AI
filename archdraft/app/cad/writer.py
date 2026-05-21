@@ -6,6 +6,17 @@ import ezdxf
 from ezdxf import units
 from app.rules.engine import RuleEngine
 
+# Drawing constants (mm at 1:1 scale)
+DOOR_JAMB_EXTENSION = 100
+WINDOW_OFFSET_FACTOR = 0.25  # fraction of wall thickness
+A3_WIDTH = 42000
+A3_HEIGHT = 29700
+TITLE_BLOCK_MARGIN_X = 2000
+TITLE_BLOCK_MARGIN_Y = 1000
+LW_SCALE = 100  # mm to DXF lineweight units
+DASHED_PATTERN = [0.5, -0.25]
+DASHDOT_PATTERN = [0.5, -0.25, 0.0, -0.25]
+
 
 class DXFWriter:
     def __init__(self, rule_engine=None):
@@ -16,11 +27,13 @@ class DXFWriter:
 
     def _setup_layers(self):
         for name, config in self.rules.rules["layers"].items():
-            color = config["color"]
-            lw = config["lineweight"]
-            lt = config["linetype"]
             try:
-                self.doc.layers.add(name=name, color=color, lineweight=int(lw * 100), linetype=lt)
+                self.doc.layers.add(
+                    name=name,
+                    color=config["color"],
+                    lineweight=int(config["lineweight"] * LW_SCALE),
+                    linetype=config["linetype"],
+                )
             except ezdxf.DXFTableEntryError:
                 pass
 
@@ -31,12 +44,13 @@ class DXFWriter:
             try:
                 if name == "DASHED":
                     self.doc.linetypes.add(
-                        name="DASHED", pattern=[0.5, -0.25], description=config["description"]
+                        name="DASHED", pattern=DASHED_PATTERN,
+                        description=config["description"],
                     )
                 elif name == "DASHDOT":
                     self.doc.linetypes.add(
-                        name="DASHDOT", pattern=[0.5, -0.25, 0.0, -0.25],
-                        description=config["description"]
+                        name="DASHDOT", pattern=DASHDOT_PATTERN,
+                        description=config["description"],
                     )
             except ezdxf.DXFTableEntryError:
                 pass
@@ -100,13 +114,23 @@ class DXFWriter:
         if opening.kind == "door":
             door_x = ox + ux * width
             door_y = oy + uy * width
-            msp.add_line((ox, oy), (ox + nx * 100, oy + ny * 100), dxfattribs={"layer": "A-DOOR"})
-            msp.add_line((door_x, door_y), (door_x + nx * 100, door_y + ny * 100), dxfattribs={"layer": "A-DOOR"})
+            # Door jambs (perpendicular extensions)
+            msp.add_line(
+                (ox, oy), (ox + nx * DOOR_JAMB_EXTENSION, oy + ny * DOOR_JAMB_EXTENSION),
+                dxfattribs={"layer": "A-DOOR"},
+            )
+            msp.add_line(
+                (door_x, door_y),
+                (door_x + nx * DOOR_JAMB_EXTENSION, door_y + ny * DOOR_JAMB_EXTENSION),
+                dxfattribs={"layer": "A-DOOR"},
+            )
+            # Door swing arc: angle based on wall direction
+            wall_angle = math.degrees(math.atan2(dy, dx))
             msp.add_arc(
                 center=(ox, oy),
                 radius=width,
-                start_angle=0,
-                end_angle=90,
+                start_angle=wall_angle,
+                end_angle=wall_angle + 90,
                 dxfattribs={"layer": "A-DOOR"},
             )
             msp.add_line((ox, oy), (door_x, door_y), dxfattribs={"layer": "A-DOOR"})
@@ -114,35 +138,48 @@ class DXFWriter:
         elif opening.kind == "window":
             win_end_x = ox + ux * width
             win_end_y = oy + uy * width
+            # Window offset scales with wall thickness
+            wo = wall.thickness_mm * WINDOW_OFFSET_FACTOR
             msp.add_line(
-                (ox + nx * 50, oy + ny * 50),
-                (win_end_x + nx * 50, win_end_y + ny * 50),
+                (ox + nx * wo, oy + ny * wo),
+                (win_end_x + nx * wo, win_end_y + ny * wo),
                 dxfattribs={"layer": "A-WIND"},
             )
             msp.add_line(
-                (ox - nx * 50, oy - ny * 50),
-                (win_end_x - nx * 50, win_end_y - ny * 50),
+                (ox - nx * wo, oy - ny * wo),
+                (win_end_x - nx * wo, win_end_y - ny * wo),
                 dxfattribs={"layer": "A-WIND"},
             )
             msp.add_line(
-                (ox + nx * 50, oy + ny * 50),
-                (ox - nx * 50, oy - ny * 50),
+                (ox + nx * wo, oy + ny * wo),
+                (ox - nx * wo, oy - ny * wo),
                 dxfattribs={"layer": "A-WIND"},
             )
             msp.add_line(
-                (win_end_x + nx * 50, win_end_y + ny * 50),
-                (win_end_x - nx * 50, win_end_y - ny * 50),
+                (win_end_x + nx * wo, win_end_y + ny * wo),
+                (win_end_x - nx * wo, win_end_y - ny * wo),
                 dxfattribs={"layer": "A-WIND"},
             )
 
     def add_room_labels(self, rooms, walls):
+        """Place room labels. Computes centroid from wall bounding box for now.
+        TODO: Room model should carry explicit centroid/position for accurate placement."""
         text_h = self.rules.get_text_height("room_label")
         msp = self.doc.modelspace()
-        for room in rooms:
-            label_x = 1000
-            label_y = 2000
+
+        if walls:
+            xs = [p[0] for w in walls for p in (w.from_, w.to)]
+            ys = [p[1] for w in walls for p in (w.from_, w.to)]
+            cx = sum(xs) / len(xs)
+            cy = sum(ys) / len(ys)
+        else:
+            cx, cy = 3000, 3000
+
+        for i, room in enumerate(rooms):
+            label_x = cx
+            label_y = cy + i * 2000
             msp.add_text(
-                f"{room.name}\n{room.area_m2:.1f} m²",
+                f"{room.name}\n{room.area_m2:.1f} m\xb2",
                 height=text_h,
                 dxfattribs={"layer": "A-TEXT"},
             ).set_placement((label_x, label_y))
@@ -152,8 +189,11 @@ class DXFWriter:
         text_h = self.rules.get_text_height("title")
         msp = self.doc.modelspace()
 
-        msp.add_line((42000, 0), (42000, 29700), dxfattribs={"layer": "A-TITLE"})
-        msp.add_line((0, 0), (42000, 0), dxfattribs={"layer": "A-TITLE"})
+        # Full title block border (A3 sheet)
+        msp.add_line((0, 0), (A3_WIDTH, 0), dxfattribs={"layer": "A-TITLE"})
+        msp.add_line((A3_WIDTH, 0), (A3_WIDTH, A3_HEIGHT), dxfattribs={"layer": "A-TITLE"})
+        msp.add_line((A3_WIDTH, A3_HEIGHT), (0, A3_HEIGHT), dxfattribs={"layer": "A-TITLE"})
+        msp.add_line((0, A3_HEIGHT), (0, 0), dxfattribs={"layer": "A-TITLE"})
 
         msp.add_text(
             f"PROJECT: {tb['project_name']}\nSCALE: {scale}  UNITS: {tb['units']}\n"
@@ -161,7 +201,56 @@ class DXFWriter:
             f"CHECKED BY: {tb['checked_by']}",
             height=text_h,
             dxfattribs={"layer": "A-TITLE"},
-        ).set_placement((2000, 1000))
+        ).set_placement((TITLE_BLOCK_MARGIN_X, TITLE_BLOCK_MARGIN_Y))
+
+
+def _export_artifacts(building_model, writer, output_dir, assumptions):
+    """Write all output files: DXF, JSON, checklist, disclaimer."""
+    dxf_path = os.path.join(output_dir, "plan.dxf")
+    writer.doc.saveas(dxf_path)
+
+    json_path = os.path.join(output_dir, "extracted.json")
+    with open(json_path, "w") as f:
+        json.dump(building_model.model_dump(by_alias=True), f, indent=2, default=str)
+
+    rules_path = os.path.join(output_dir, "rules_applied.json")
+    with open(rules_path, "w") as f:
+        json.dump({
+            "pack_version": writer.rules.rules["meta"]["version"],
+            "layers_used": list(writer.rules.rules["layers"].keys()),
+            "linetypes_used": list(writer.rules.rules["linetypes"].keys()),
+        }, f, indent=2)
+
+    disclaimer_src = os.path.join(
+        os.path.dirname(__file__), "..", "templates", "disclaimer.txt"
+    )
+    disclaimer_text = ""
+    if os.path.exists(disclaimer_src):
+        with open(disclaimer_src, encoding="utf-8") as f:
+            disclaimer_text = f.read()
+
+    checklist_path = os.path.join(output_dir, "review_checklist.md")
+    with open(checklist_path, "w") as f:
+        f.write("# Review Checklist\n\n")
+        f.write("## Assumptions Made by AI\n\n")
+        for i, a in enumerate(assumptions, 1):
+            f.write(f"- [ ] {i}. {a}\n")
+        f.write("\n## Manual Verification Required\n\n")
+        f.write("- [ ] All dimensions verified against source drawings\n")
+        f.write("- [ ] Wall thicknesses appropriate for structural requirements\n")
+        f.write("- [ ] Door/window sizes meet egress and ventilation code\n")
+        f.write("- [ ] Room areas match program requirements\n")
+        f.write("- [ ] MEP fixture locations coordinated with disciplines\n")
+        if disclaimer_text:
+            f.write("\n## Disclaimer\n\n")
+            f.write(disclaimer_text)
+
+    disclaimer_path = os.path.join(output_dir, "disclaimer.txt")
+    if disclaimer_text:
+        with open(disclaimer_path, "w") as f:
+            f.write(disclaimer_text)
+
+    return dxf_path, json_path, rules_path, checklist_path, disclaimer_path
 
 
 def generate_dxf(building_model, output_dir, job_id):
@@ -193,44 +282,9 @@ def generate_dxf(building_model, output_dir, job_id):
         "door swing direction defaulted — verify against egress requirements",
     ])
 
-    dxf_path = os.path.join(output_dir, "plan.dxf")
-    writer.doc.saveas(dxf_path)
-
-    json_path = os.path.join(output_dir, "extracted.json")
-    with open(json_path, "w") as f:
-        json.dump(building_model.model_dump(by_alias=True), f, indent=2, default=str)
-
-    rules_path = os.path.join(output_dir, "rules_applied.json")
-    with open(rules_path, "w") as f:
-        json.dump({
-            "pack_version": writer.rules.rules["meta"]["version"],
-            "layers_used": list(writer.rules.rules["layers"].keys()),
-            "linetypes_used": list(writer.rules.rules["linetypes"].keys()),
-        }, f, indent=2)
-
-    checklist_path = os.path.join(output_dir, "review_checklist.md")
-    disclaimer_src = os.path.join(
-        os.path.dirname(__file__), "..", "templates", "disclaimer.txt"
+    dxf_path, json_path, rules_path, checklist_path, disclaimer_path = _export_artifacts(
+        building_model, writer, output_dir, assumptions
     )
-    with open(checklist_path, "w") as f:
-        f.write("# Review Checklist\n\n")
-        f.write("## Assumptions Made by AI\n\n")
-        for i, a in enumerate(assumptions, 1):
-            f.write(f"- [ ] {i}. {a}\n")
-        f.write("\n## Manual Verification Required\n\n")
-        f.write("- [ ] All dimensions verified against source drawings\n")
-        f.write("- [ ] Wall thicknesses appropriate for structural requirements\n")
-        f.write("- [ ] Door/window sizes meet egress and ventilation code\n")
-        f.write("- [ ] Room areas match program requirements\n")
-        f.write("- [ ] MEP fixture locations coordinated with disciplines\n")
-        f.write("\n## Disclaimer\n\n")
-        if os.path.exists(disclaimer_src):
-            f.write(open(disclaimer_src).read())
-
-    disclaimer_path = os.path.join(output_dir, "disclaimer.txt")
-    if os.path.exists(disclaimer_src):
-        with open(disclaimer_src) as src, open(disclaimer_path, "w") as dst:
-            dst.write(src.read())
 
     return {
         "dxf_path": dxf_path,
