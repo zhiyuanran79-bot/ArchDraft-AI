@@ -14,16 +14,10 @@ class VLMClient(ABC):
 
 
 class MockVLMClient(VLMClient):
-    def analyze(self, image_path: str, params: Optional[dict] = None) -> BuildingModel:
-        floors = params.get("floors", 1) if params else 1
-        scale = params.get("scale", "1:100") if params else "1:100"
-        building_type = params.get("building_type", "residential") if params else "residential"
-
+    @staticmethod
+    def _build_residential(floors, scale):
         return BuildingModel(
-            building_type=building_type,
-            floors=floors,
-            scale=scale,
-            units="mm",
+            building_type="residential", floors=floors, scale=scale, units="mm",
             rooms=[
                 Room(id="R1", name="living_room", area_m2=28, doors=2, windows=2),
                 Room(id="R2", name="bedroom", area_m2=16, doors=1, windows=1),
@@ -42,9 +36,75 @@ class MockVLMClient(VLMClient):
                 Opening(id="WIN1", kind="window", wall_id="W2", width_mm=1500, offset_mm=1000),
                 Opening(id="WIN2", kind="window", wall_id="W3", width_mm=1200, offset_mm=2000),
             ],
-            plumbing_points=[],
-            electrical_points=[],
+            plumbing_points=[], electrical_points=[],
         )
+
+    @staticmethod
+    def _build_commercial(floors, scale):
+        return BuildingModel(
+            building_type="commercial", floors=floors, scale=scale, units="mm",
+            rooms=[
+                Room(id="R1", name="open_office", area_m2=72, doors=2, windows=4),
+                Room(id="R2", name="reception", area_m2=18, doors=1, windows=2),
+                Room(id="R3", name="meeting_room", area_m2=24, doors=1, windows=1),
+                Room(id="R4", name="kitchenette", area_m2=10, doors=1, windows=1),
+            ],
+            walls=[
+                Wall(id="W1", type="external", thickness_mm=240, from_=[0, 0], to=[12000, 0]),
+                Wall(id="W2", type="external", thickness_mm=240, from_=[12000, 0], to=[12000, 9000]),
+                Wall(id="W3", type="external", thickness_mm=240, from_=[12000, 9000], to=[0, 9000]),
+                Wall(id="W4", type="external", thickness_mm=240, from_=[0, 9000], to=[0, 0]),
+                Wall(id="W5", type="internal", thickness_mm=120, from_=[0, 3000], to=[4000, 3000]),
+                Wall(id="W6", type="internal", thickness_mm=120, from_=[8000, 3000], to=[12000, 3000]),
+            ],
+            openings=[
+                Opening(id="D1", kind="door", wall_id="W1", width_mm=1500, offset_mm=2000),
+                Opening(id="D2", kind="door", wall_id="W5", width_mm=900, offset_mm=1500),
+                Opening(id="D3", kind="door", wall_id="W6", width_mm=900, offset_mm=1500),
+                Opening(id="WIN1", kind="window", wall_id="W2", width_mm=2000, offset_mm=1000),
+                Opening(id="WIN2", kind="window", wall_id="W2", width_mm=2000, offset_mm=5000),
+                Opening(id="WIN3", kind="window", wall_id="W3", width_mm=2000, offset_mm=1000),
+                Opening(id="WIN4", kind="window", wall_id="W3", width_mm=2000, offset_mm=5000),
+            ],
+            plumbing_points=[], electrical_points=[],
+        )
+
+    @staticmethod
+    def _build_industrial(floors, scale):
+        return BuildingModel(
+            building_type="industrial", floors=floors, scale=scale, units="mm",
+            rooms=[
+                Room(id="R1", name="warehouse", area_m2=120, doors=2, windows=3),
+                Room(id="R2", name="office", area_m2=20, doors=1, windows=1),
+            ],
+            walls=[
+                Wall(id="W1", type="external", thickness_mm=300, from_=[0, 0], to=[15000, 0]),
+                Wall(id="W2", type="external", thickness_mm=300, from_=[15000, 0], to=[15000, 10000]),
+                Wall(id="W3", type="external", thickness_mm=300, from_=[15000, 10000], to=[0, 10000]),
+                Wall(id="W4", type="external", thickness_mm=300, from_=[0, 10000], to=[0, 0]),
+                Wall(id="W5", type="internal", thickness_mm=120, from_=[5000, 7000], to=[5000, 10000]),
+                Wall(id="W6", type="internal", thickness_mm=120, from_=[0, 7000], to=[5000, 7000]),
+            ],
+            openings=[
+                Opening(id="D1", kind="door", wall_id="W1", width_mm=3000, offset_mm=4000),
+                Opening(id="D2", kind="door", wall_id="W5", width_mm=900, offset_mm=500),
+                Opening(id="WIN1", kind="window", wall_id="W2", width_mm=1800, offset_mm=2000),
+                Opening(id="WIN2", kind="window", wall_id="W3", width_mm=1800, offset_mm=3000),
+            ],
+            plumbing_points=[], electrical_points=[],
+        )
+
+    def analyze(self, image_path: str, params: Optional[dict] = None) -> BuildingModel:
+        floors = params.get("floors", 1) if params else 1
+        scale = params.get("scale", "1:100") if params else "1:100"
+        building_type = params.get("building_type", "residential") if params else "residential"
+
+        builders = {
+            "residential": self._build_residential,
+            "commercial": self._build_commercial,
+            "industrial": self._build_industrial,
+        }
+        return builders.get(building_type, self._build_residential)(floors, scale)
 
 
 class OpenAIVLMClient(VLMClient):

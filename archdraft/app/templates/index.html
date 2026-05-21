@@ -5,53 +5,151 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ArchDraft-AI</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f5f5; color: #1a1a1a; }
-  header { background: #1a1a1a; color: #fff; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
-  header h1 { font-size: 1.4rem; font-weight: 600; }
-  header span { font-size: 0.8rem; opacity: 0.6; }
-  main { max-width: 800px; margin: 40px auto; padding: 0 20px; }
-  .card { background: #fff; border-radius: 8px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-  .card h2 { font-size: 1.1rem; margin-bottom: 16px; color: #333; }
-  .drop-zone { border: 2px dashed #ccc; border-radius: 8px; padding: 40px; text-align: center; transition: border-color 0.2s; cursor: pointer; }
-  .drop-zone.dragover { border-color: #2563eb; background: #eff6ff; }
-  .drop-zone p { color: #888; font-size: 0.9rem; }
-  .drop-zone img { max-width: 200px; margin-top: 12px; display: none; }
-  .form-row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
-  .form-field { flex: 1; min-width: 120px; }
-  .form-field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #555; }
-  .form-field input, .form-field select { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; }
-  button { background: #2563eb; color: #fff; border: none; padding: 12px 28px; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; width: 100%; margin-top: 16px; }
-  button:hover { background: #1d4ed8; }
-  button:disabled { background: #94a3b8; cursor: not-allowed; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f1f5f9; color: #0f172a; line-height: 1.6;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: #0f172a; color: #e2e8f0;
+    padding: 18px 32px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 3px solid #3b82f6;
+  }
+  header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+  header .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 700; background: #fbbf24; color: #78350f;
+    margin-left: 10px; vertical-align: middle;
+  }
+  header .subtitle { font-size: 0.8rem; color: #94a3b8; font-weight: 400; }
+  main { max-width: 960px; width: 100%; margin: 32px auto; padding: 0 20px; flex: 1; }
+
+  .card {
+    background: #fff; border-radius: 12px; padding: 28px 32px; margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03);
+    border-left: 4px solid #3b82f6; transition: box-shadow 0.2s ease;
+  }
+  .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+  .card.result-card { border-left-color: #10b981; }
+  .card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; color: #1e293b; }
+
+  .drop-zone {
+    border: 2px dashed #94a3b8; border-radius: 10px; padding: 48px 24px;
+    text-align: center; cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease;
+    background: #f8fafc;
+  }
+  .drop-zone:hover, .drop-zone.dragover { border-color: #3b82f6; background: #eff6ff; }
+  .drop-zone .upload-icon { width: 48px; height: 48px; margin: 0 auto 12px; color: #94a3b8; }
+  .drop-zone p { color: #64748b; font-size: 0.95rem; font-weight: 500; }
+  .drop-zone .hint { font-size: 0.78rem; color: #94a3b8; margin-top: 6px; }
+  .drop-zone img { max-width: 180px; max-height: 120px; margin-top: 16px; border-radius: 6px; border: 1px solid #e2e8f0; display: none; }
+  .file-badge {
+    display: none; align-items: center; gap: 8px; margin-top: 12px;
+    padding: 6px 14px; background: #ecfdf5; border: 1px solid #a7f3d0;
+    border-radius: 999px; font-size: 0.8rem; color: #065f46; font-weight: 500;
+  }
+
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-top: 20px; }
+  .form-field label {
+    display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px;
+    color: #475569; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .form-field input, .form-field select {
+    width: 100%; height: 44px; padding: 0 14px;
+    border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 0.92rem; color: #0f172a; background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    -webkit-appearance: none; appearance: none;
+  }
+  .form-field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23475569' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
+  }
+  .form-field input:focus, .form-field select:focus {
+    outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  }
+
+  button {
+    width: 100%; height: 48px; border: none; border-radius: 8px;
+    font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
+    margin-top: 20px; transition: opacity 0.2s ease, transform 0.1s ease;
+  }
+  button:hover { opacity: 0.92; }
+  button:active { transform: scale(0.99); }
+  button:disabled { background: #94a3b8; cursor: not-allowed; opacity: 1; transform: none; }
+
+  .loading { display: none; text-align: center; padding: 28px 0; }
+  .spinner {
+    width: 40px; height: 40px; margin: 0 auto 14px;
+    border: 4px solid #e2e8f0; border-top-color: #3b82f6;
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading p { color: #64748b; font-size: 0.9rem; }
+
+  .error {
+    display: none; background: #fef2f2; border: 1px solid #fecaca;
+    border-radius: 8px; padding: 14px 18px; margin-top: 16px;
+    color: #dc2626; font-size: 0.85rem; font-weight: 500;
+  }
+
   .result { display: none; }
+  .result .preview-img {
+    width: 100%; max-height: 400px; object-fit: contain;
+    border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0; background: #f8fafc;
+  }
   .result table { width: 100%; border-collapse: collapse; }
-  .result td { padding: 8px 12px; border-bottom: 1px solid #eee; font-size: 0.85rem; }
-  .result td:first-child { font-weight: 600; color: #555; width: 140px; }
-  .result a { color: #2563eb; text-decoration: none; }
-  .result .preview-img { max-width: 100%; border-radius: 6px; margin-top: 12px; border: 1px solid #eee; }
-  .error { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 12px; border-radius: 6px; font-size: 0.85rem; display: none; }
-  .loading { display: none; text-align: center; padding: 20px; color: #888; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
-  .badge-draft { background: #fef3c7; color: #92400e; }
-  footer { text-align: center; padding: 20px; color: #999; font-size: 0.75rem; }
+  .result tr:nth-child(even) td { background: #f8fafc; }
+  .result td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; }
+  .result td:first-child { font-weight: 600; color: #475569; width: 140px; white-space: nowrap; }
+  .result a { color: #2563eb; text-decoration: none; font-weight: 500; }
+  .result a:hover { text-decoration: underline; }
+  .result .job-badge {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    background: #dbeafe; color: #1e40af; font-size: 0.75rem; font-weight: 600;
+  }
+  .assumption-list { margin: 0; padding-left: 20px; }
+  .assumption-list li { font-size: 0.83rem; color: #475569; margin-bottom: 4px; }
+
+  footer {
+    text-align: center; padding: 20px; color: #94a3b8; font-size: 0.75rem;
+    border-top: 1px solid #e2e8f0; margin-top: auto;
+  }
+
+  @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .result[style*="display: block"] { animation: fadeSlideIn 0.35s ease; }
+
+  @media (max-width: 640px) {
+    header { flex-direction: column; align-items: flex-start; gap: 6px; }
+    main { margin: 16px auto; }
+    .card { padding: 20px; }
+    .form-row { grid-template-columns: 1fr; }
+    .drop-zone { padding: 32px 16px; }
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>ArchDraft-AI <span class="badge badge-draft">AI DRAFT</span></h1>
-  <span>Architectural Plan to CAD</span>
+  <div><h1>ArchDraft-AI <span class="badge">AI DRAFT</span></h1></div>
+  <span class="subtitle">Architectural Plan to CAD</span>
 </header>
 
 <main>
   <div class="card">
     <h2>Upload Floor Plan</h2>
     <div class="drop-zone" id="dropZone">
+      <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 16V4m0 0L8 8m4-4l4 4M20 16v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2"/>
+      </svg>
       <p>Drop an image here, or click to select</p>
-      <p style="font-size:0.75rem;opacity:0.6">Supports renderings, hand sketches, reference images</p>
+      <p class="hint">Supports renderings, hand sketches, reference images — PNG, JPG, WebP</p>
       <input type="file" id="fileInput" accept="image/*" hidden>
       <img id="preview" alt="Preview">
+      <div class="file-badge" id="fileBadge">&#10003; <span id="fileName"></span></div>
     </div>
 
     <div class="form-row">
@@ -79,15 +177,18 @@
 
     <button id="submitBtn" disabled>Generate CAD Draft</button>
 
-    <div class="loading" id="loading">Processing image and generating DXF...</div>
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Analyzing floor plan and generating DXF...</p>
+    </div>
     <div class="error" id="error"></div>
   </div>
 
-  <div class="card result" id="result">
+  <div class="card result-card result" id="result">
     <h2>Generated Draft</h2>
     <img class="preview-img" id="previewImg" alt="DXF Preview">
     <table>
-      <tr><td>Job ID</td><td id="jobId">-</td></tr>
+      <tr><td>Job ID</td><td><span class="job-badge" id="jobId">-</span></td></tr>
       <tr><td>DXF File</td><td><a id="dxfLink" href="#">Download plan.dxf</a></td></tr>
       <tr><td>Checklist</td><td><a id="checklistLink" href="#">Review checklist</a></td></tr>
       <tr><td>Disclaimer</td><td><a id="disclaimerLink" href="#">AI draft disclaimer</a></td></tr>
@@ -104,6 +205,8 @@
 const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
 const preview = document.getElementById('preview');
+const fileBadge = document.getElementById('fileBadge');
+const fileNameEl = document.getElementById('fileName');
 const submitBtn = document.getElementById('submitBtn');
 const loading = document.getElementById('loading');
 const error = document.getElementById('error');
@@ -124,6 +227,8 @@ function handleFile(file) {
   if (!file || !file.type.startsWith('image/')) return;
   selectedFile = file;
   submitBtn.disabled = false;
+  fileNameEl.textContent = file.name;
+  fileBadge.style.display = 'inline-flex';
   const reader = new FileReader();
   reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
   reader.readAsDataURL(file);
@@ -154,7 +259,8 @@ submitBtn.addEventListener('click', async () => {
     document.getElementById('checklistLink').href = '/output/' + data.job_id + '/review_checklist.md';
     document.getElementById('disclaimerLink').href = '/output/' + data.job_id + '/disclaimer.txt';
     document.getElementById('previewImg').src = '/output/' + data.job_id + '/plan_preview.png';
-    document.getElementById('assumptions').textContent = data.assumptions.join('; ');
+    document.getElementById('assumptions').innerHTML = '<ol class="assumption-list">'
+      + data.assumptions.map(a => '<li>' + a + '</li>').join('') + '</ol>';
     result.style.display = 'block';
   } catch (e) {
     error.textContent = e.message;

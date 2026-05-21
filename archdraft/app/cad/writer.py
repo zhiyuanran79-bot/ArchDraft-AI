@@ -210,8 +210,9 @@ def _render_preview(doc, output_dir):
     preview_path = os.path.join(output_dir, "plan_preview.png")
     dxf_preview.qsave(
         doc.modelspace(), preview_path,
-        dpi=150, backend="agg",
+        dpi=300, backend="agg",
         bg="#FFFFFF", fg="#000000",
+        size_inches=(16, 11),
     )
     return preview_path
 
