@@ -2,6 +2,8 @@ import os
 import io
 import pytest
 from fastapi.testclient import TestClient
+
+os.environ["VLM_MODE"] = "mock"  # force mock for tests
 from app.main import app
 
 client = TestClient(app)

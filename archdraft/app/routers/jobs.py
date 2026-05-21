@@ -10,9 +10,6 @@ router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 OUTPUT_BASE = os.path.join(os.path.dirname(__file__), "..", "..", "output")
 
-VLM_MODE = os.environ.get("VLM_MODE", "mock")
-
-
 @router.post("", status_code=201)
 async def create_job(building: BuildingModel):
     job_id = str(uuid.uuid4())[:8]
@@ -48,7 +45,7 @@ async def create_job_from_image(
         tmp_path = tmp.name
 
     try:
-        vlm = get_vlm_client(VLM_MODE)
+        vlm = get_vlm_client()
         params = {"building_type": building_type, "floors": floors, "scale": scale}
         building = vlm.analyze(tmp_path, params=params)
 
@@ -58,7 +55,7 @@ async def create_job_from_image(
 
         return {
             "job_id": job_id,
-            "vlm_mode": VLM_MODE,
+            "vlm_mode": os.environ.get("VLM_MODE", "mock"),
             "dxf_path": os.path.abspath(result["dxf_path"]),
             "preview_path": os.path.abspath(result["preview_path"]),
             "json_path": os.path.abspath(result["json_path"]),

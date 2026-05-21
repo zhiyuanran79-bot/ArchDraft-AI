@@ -109,11 +109,19 @@ class MockVLMClient(VLMClient):
 
 class OpenAIVLMClient(VLMClient):
     def __init__(self, base_url=None, api_key=None, model=None):
-        self.base_url = base_url or os.environ.get(
-            "VLM_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"
-        )
+        # Also try reading from .env file in project root
+        env_file = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
+        if os.path.exists(env_file):
+            with open(env_file) as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        key, val = line.split("=", 1)
+                        os.environ.setdefault(key.strip(), val.strip())
+
+        self.base_url = base_url or os.environ.get("VLM_BASE_URL", "https://api.openai.com/v1")
         self.api_key = api_key or os.environ.get("VLM_API_KEY", "")
-        self.model = model or os.environ.get("VLM_MODEL", "qwen-vl-max")
+        self.model = model or os.environ.get("VLM_MODEL", "gpt-4o")
 
     def analyze(self, image_path: str, params: Optional[dict] = None) -> BuildingModel:
         import httpx
@@ -173,7 +181,23 @@ class OpenAIVLMClient(VLMClient):
         return BuildingModel.model_validate_json(raw)
 
 
-def get_vlm_client(mode="mock", **kwargs) -> VLMClient:
+def _load_dotenv():
+    """Load .env from project root (archdraft/) into os.environ."""
+    env_file = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
+    if os.path.exists(env_file):
+        with open(env_file) as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    key, val = line.split("=", 1)
+                    if key.strip() not in os.environ:
+                        os.environ[key.strip()] = val.strip()
+
+
+def get_vlm_client(mode=None, **kwargs) -> VLMClient:
+    _load_dotenv()
+    if mode is None:
+        mode = os.environ.get("VLM_MODE", "mock")
     if mode == "mock":
         return MockVLMClient()
     elif mode == "real":
