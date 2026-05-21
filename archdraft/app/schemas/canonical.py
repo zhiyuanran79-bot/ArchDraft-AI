@@ -1,6 +1,6 @@
 from enum import Enum
-from typing import List, Literal, Tuple
-from pydantic import BaseModel, Field, field_validator
+from typing import Literal
+from pydantic import BaseModel, Field
 
 
 class BuildingType(str, Enum):
@@ -23,22 +23,8 @@ class Wall(BaseModel):
     id: str = Field(..., min_length=1)
     type: Literal["external", "internal", "party"]
     thickness_mm: float = Field(..., gt=0)
-    from_: Tuple[float, float] = Field(..., alias="from")
-    to: Tuple[float, float]
-
-    @field_validator("from_")
-    @classmethod
-    def from_must_be_2d(cls, v):
-        if len(v) != 2:
-            raise ValueError("from_ must be [x, y]")
-        return v
-
-    @field_validator("to")
-    @classmethod
-    def to_must_be_2d(cls, v):
-        if len(v) != 2:
-            raise ValueError("to must be [x, y]")
-        return v
+    from_: tuple[float, float] = Field(..., alias="from")
+    to: tuple[float, float]
 
 
 class Opening(BaseModel):
@@ -52,22 +38,22 @@ class Opening(BaseModel):
 class PlumbingPoint(BaseModel):
     room: str = Field(..., min_length=1)
     type: Literal["floor_drain", "toilet", "sink", "shower", "bathtub", "washing_machine", "water_heater"]
-    location: Tuple[float, float]
+    location: tuple[float, float]
 
 
 class ElectricalPoint(BaseModel):
     room: str = Field(..., min_length=1)
     type: Literal["outlet", "light", "switch", "panel", "data", "tv"]
-    location: Tuple[float, float]
+    location: tuple[float, float]
 
 
 class BuildingModel(BaseModel):
-    building_type: str = Field(..., min_length=1)
+    building_type: BuildingType
     floors: int = Field(..., gt=0)
     scale: str = Field(default="1:100")
     units: str = Field(default="mm")
-    rooms: List[Room] = Field(..., min_length=1)
-    walls: List[Wall]
-    openings: List[Opening] = Field(default_factory=list)
-    plumbing_points: List[PlumbingPoint] = Field(default_factory=list)
-    electrical_points: List[ElectricalPoint] = Field(default_factory=list)
+    rooms: list[Room] = Field(..., min_length=1)
+    walls: list[Wall]
+    openings: list[Opening] = Field(default_factory=list)
+    plumbing_points: list[PlumbingPoint] = Field(default_factory=list)
+    electrical_points: list[ElectricalPoint] = Field(default_factory=list)
