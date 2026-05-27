@@ -1,0 +1,45 @@
+{
+  "building_type": "residential",
+  "floors": 1,
+  "scale": "1:100",
+  "units": "mm",
+  "rooms": [
+    {"id": "R1", "name": "Living+Dining", "area_m2": 31.3, "doors": 2, "windows": 2},
+    {"id": "R2", "name": "Master_Bedroom", "area_m2": 15.0, "doors": 1, "windows": 1},
+    {"id": "R3", "name": "Bedroom_2", "area_m2": 12.9, "doors": 1, "windows": 1},
+    {"id": "R4", "name": "Kitchen", "area_m2": 8.4, "doors": 1, "windows": 1},
+    {"id": "R5", "name": "Bathroom", "area_m2": 5.0, "doors": 1, "windows": 1},
+    {"id": "R6", "name": "Entry_Hall", "area_m2": 4.4, "doors": 2, "windows": 0}
+  ],
+  "walls": [
+    {"id": "W1", "type": "external", "thickness_mm": 240, "from": [0, 0], "to": [11000, 0]},
+    {"id": "W2", "type": "external", "thickness_mm": 240, "from": [11000, 0], "to": [11000, 7000]},
+    {"id": "W3", "type": "external", "thickness_mm": 240, "from": [11000, 7000], "to": [0, 7000]},
+    {"id": "W4", "type": "external", "thickness_mm": 240, "from": [0, 7000], "to": [0, 0]},
+    {"id": "W5", "type": "internal", "thickness_mm": 120, "from": [5900, 0], "to": [5900, 7000]},
+    {"id": "W6", "type": "internal", "thickness_mm": 120, "from": [5900, 3500], "to": [10200, 3500]},
+    {"id": "W7", "type": "internal", "thickness_mm": 120, "from": [9800, 200], "to": [9800, 3500]},
+    {"id": "W8", "type": "internal", "thickness_mm": 120, "from": [9800, 2000], "to": [11000, 2000]},
+    {"id": "W9", "type": "internal", "thickness_mm": 120, "from": [0, 5300], "to": [4400, 5300]}
+  ],
+  "openings": [
+    {"id": "D1", "kind": "door", "wall_id": "W1", "width_mm": 1000, "offset_mm": 2000},
+    {"id": "D2", "kind": "door", "wall_id": "W5", "width_mm": 900, "offset_mm": 3800},
+    {"id": "D3", "kind": "door", "wall_id": "W5", "width_mm": 900, "offset_mm": 2200},
+    {"id": "D4", "kind": "door", "wall_id": "W7", "width_mm": 800, "offset_mm": 500},
+    {"id": "D5", "kind": "door", "wall_id": "W9", "width_mm": 900, "offset_mm": 1500},
+    {"id": "WIN1", "kind": "window", "wall_id": "W2", "width_mm": 1800, "offset_mm": 1000},
+    {"id": "WIN2", "kind": "window", "wall_id": "W2", "width_mm": 1500, "offset_mm": 4500},
+    {"id": "WIN3", "kind": "window", "wall_id": "W3", "width_mm": 1800, "offset_mm": 2500},
+    {"id": "WIN4", "kind": "window", "wall_id": "W4", "width_mm": 1500, "offset_mm": 800},
+    {"id": "WIN5", "kind": "window", "wall_id": "W4", "width_mm": 1200, "offset_mm": 3500},
+    {"id": "WIN6", "kind": "window", "wall_id": "W8", "width_mm": 800, "offset_mm": 600}
+  ],
+  "plumbing_points": [
+    {"room": "R5", "type": "toilet", "location": [10300, 800]},
+    {"room": "R5", "type": "sink", "location": [10000, 1500]},
+    {"room": "R5", "type": "shower", "location": [10700, 1500]},
+    {"room": "R4", "type": "sink", "location": [2000, 6000]}
+  ],
+  "electrical_points": []
+}

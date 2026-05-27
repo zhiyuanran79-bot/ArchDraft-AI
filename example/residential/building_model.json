@@ -1,0 +1,365 @@
+{
+  "building_type": "residential",
+  "building_name": "NHG LANEY HOUSE \u2014 UNIT 106/206",
+  "floors": 1,
+  "scale": "1:100",
+  "units": "mm",
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "LIVING+DINING",
+      "area_m2": 31.3,
+      "doors": 2,
+      "windows": 2,
+      "floor_finish": "hardwood",
+      "wall_finish": "paint",
+      "ceiling_finish": "gypsum_board"
+    },
+    {
+      "id": "R2",
+      "name": "MASTER BEDROOM",
+      "area_m2": 15.0,
+      "doors": 1,
+      "windows": 1,
+      "floor_finish": "hardwood",
+      "wall_finish": "paint",
+      "ceiling_finish": "gypsum_board"
+    },
+    {
+      "id": "R3",
+      "name": "BEDROOM 2",
+      "area_m2": 12.9,
+      "doors": 1,
+      "windows": 1,
+      "floor_finish": "carpet",
+      "wall_finish": "paint",
+      "ceiling_finish": "gypsum_board"
+    },
+    {
+      "id": "R4",
+      "name": "KITCHEN",
+      "area_m2": 8.4,
+      "doors": 1,
+      "windows": 1,
+      "floor_finish": "tile",
+      "wall_finish": "tile",
+      "ceiling_finish": "gypsum_board"
+    },
+    {
+      "id": "R5",
+      "name": "BATHROOM",
+      "area_m2": 5.0,
+      "doors": 1,
+      "windows": 1,
+      "floor_finish": "tile",
+      "wall_finish": "tile",
+      "ceiling_finish": "gypsum_board"
+    },
+    {
+      "id": "R6",
+      "name": "ENTRY HALL",
+      "area_m2": 4.4,
+      "doors": 2,
+      "windows": 0,
+      "floor_finish": "tile",
+      "wall_finish": "paint",
+      "ceiling_finish": "gypsum_board"
+    }
+  ],
+  "walls": [
+    {
+      "id": "W1",
+      "type": "external",
+      "material": "brick",
+      "thickness_mm": 240.0,
+      "height_mm": 3000.0,
+      "from": [
+        0.0,
+        0.0
+      ],
+      "to": [
+        11000.0,
+        0.0
+      ]
+    },
+    {
+      "id": "W2",
+      "type": "external",
+      "material": "brick",
+      "thickness_mm": 240.0,
+      "height_mm": 3000.0,
+      "from": [
+        11000.0,
+        0.0
+      ],
+      "to": [
+        11000.0,
+        7000.0
+      ]
+    },
+    {
+      "id": "W3",
+      "type": "external",
+      "material": "brick",
+      "thickness_mm": 240.0,
+      "height_mm": 3000.0,
+      "from": [
+        11000.0,
+        7000.0
+      ],
+      "to": [
+        0.0,
+        7000.0
+      ]
+    },
+    {
+      "id": "W4",
+      "type": "external",
+      "material": "brick",
+      "thickness_mm": 240.0,
+      "height_mm": 3000.0,
+      "from": [
+        0.0,
+        7000.0
+      ],
+      "to": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "W5",
+      "type": "internal",
+      "material": "timber_frame",
+      "thickness_mm": 120.0,
+      "height_mm": 3000.0,
+      "from": [
+        5900.0,
+        0.0
+      ],
+      "to": [
+        5900.0,
+        7000.0
+      ]
+    },
+    {
+      "id": "W6",
+      "type": "internal",
+      "material": "timber_frame",
+      "thickness_mm": 120.0,
+      "height_mm": 3000.0,
+      "from": [
+        5900.0,
+        3500.0
+      ],
+      "to": [
+        10200.0,
+        3500.0
+      ]
+    },
+    {
+      "id": "W7",
+      "type": "internal",
+      "material": "timber_frame",
+      "thickness_mm": 120.0,
+      "height_mm": 3000.0,
+      "from": [
+        9800.0,
+        200.0
+      ],
+      "to": [
+        9800.0,
+        3500.0
+      ]
+    },
+    {
+      "id": "W8",
+      "type": "internal",
+      "material": "timber_frame",
+      "thickness_mm": 120.0,
+      "height_mm": 3000.0,
+      "from": [
+        9800.0,
+        2000.0
+      ],
+      "to": [
+        11000.0,
+        2000.0
+      ]
+    },
+    {
+      "id": "W9",
+      "type": "internal",
+      "material": "timber_frame",
+      "thickness_mm": 120.0,
+      "height_mm": 3000.0,
+      "from": [
+        0.0,
+        5300.0
+      ],
+      "to": [
+        4400.0,
+        5300.0
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "id": "D1",
+      "kind": "door",
+      "wall_id": "W1",
+      "width_mm": 1000.0,
+      "height_mm": 2100.0,
+      "sill_height_mm": 0,
+      "offset_mm": 2000.0,
+      "tag": "D01",
+      "fire_rating": ""
+    },
+    {
+      "id": "D2",
+      "kind": "door",
+      "wall_id": "W5",
+      "width_mm": 900.0,
+      "height_mm": 2100.0,
+      "sill_height_mm": 0,
+      "offset_mm": 3800.0,
+      "tag": "D02",
+      "fire_rating": ""
+    },
+    {
+      "id": "D3",
+      "kind": "door",
+      "wall_id": "W5",
+      "width_mm": 900.0,
+      "height_mm": 2100.0,
+      "sill_height_mm": 0,
+      "offset_mm": 2200.0,
+      "tag": "D03",
+      "fire_rating": ""
+    },
+    {
+      "id": "D4",
+      "kind": "door",
+      "wall_id": "W7",
+      "width_mm": 800.0,
+      "height_mm": 2100.0,
+      "sill_height_mm": 0,
+      "offset_mm": 500.0,
+      "tag": "D04",
+      "fire_rating": ""
+    },
+    {
+      "id": "D5",
+      "kind": "door",
+      "wall_id": "W9",
+      "width_mm": 900.0,
+      "height_mm": 2100.0,
+      "sill_height_mm": 0,
+      "offset_mm": 1500.0,
+      "tag": "D05",
+      "fire_rating": ""
+    },
+    {
+      "id": "WIN1",
+      "kind": "window",
+      "wall_id": "W2",
+      "width_mm": 1800.0,
+      "height_mm": 1200.0,
+      "sill_height_mm": 900.0,
+      "offset_mm": 1000.0,
+      "tag": "C01",
+      "fire_rating": ""
+    },
+    {
+      "id": "WIN2",
+      "kind": "window",
+      "wall_id": "W2",
+      "width_mm": 1500.0,
+      "height_mm": 1200.0,
+      "sill_height_mm": 900.0,
+      "offset_mm": 4500.0,
+      "tag": "C02",
+      "fire_rating": ""
+    },
+    {
+      "id": "WIN3",
+      "kind": "window",
+      "wall_id": "W3",
+      "width_mm": 1800.0,
+      "height_mm": 1200.0,
+      "sill_height_mm": 900.0,
+      "offset_mm": 2500.0,
+      "tag": "C03",
+      "fire_rating": ""
+    },
+    {
+      "id": "WIN4",
+      "kind": "window",
+      "wall_id": "W4",
+      "width_mm": 1500.0,
+      "height_mm": 1200.0,
+      "sill_height_mm": 900.0,
+      "offset_mm": 800.0,
+      "tag": "C04",
+      "fire_rating": ""
+    },
+    {
+      "id": "WIN5",
+      "kind": "window",
+      "wall_id": "W4",
+      "width_mm": 1200.0,
+      "height_mm": 1200.0,
+      "sill_height_mm": 900.0,
+      "offset_mm": 3500.0,
+      "tag": "C05",
+      "fire_rating": ""
+    },
+    {
+      "id": "WIN6",
+      "kind": "window",
+      "wall_id": "W8",
+      "width_mm": 800.0,
+      "height_mm": 600.0,
+      "sill_height_mm": 1500.0,
+      "offset_mm": 600.0,
+      "tag": "C06",
+      "fire_rating": ""
+    }
+  ],
+  "plumbing_fixtures": [],
+  "electrical_fixtures": [],
+  "structural_elements": [],
+  "elevations": [],
+  "sections": [
+    {
+      "section": {
+        "id": "S1",
+        "label": "A-A",
+        "cut_line": [
+          [
+            5500.0,
+            -1000.0
+          ],
+          [
+            5500.0,
+            8000.0
+          ]
+        ],
+        "direction": "east"
+      },
+      "floor_count": 1,
+      "floor_to_floor_mm": 3000.0,
+      "foundation_depth_mm": 1200.0,
+      "slab_thickness_mm": 150.0,
+      "wall_thickness_mm": 240.0,
+      "roof_type": "gable",
+      "roof_pitch_deg": 25.0,
+      "ridge_height_mm": 5500.0,
+      "walls_along_cut": [],
+      "openings_along_cut": []
+    }
+  ],
+  "door_schedule": null,
+  "window_schedule": null,
+  "room_finish_schedule": null
+}

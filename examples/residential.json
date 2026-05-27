@@ -1,0 +1,26 @@
+{
+  "building_type": "residential",
+  "floors": 1,
+  "scale": "1:100",
+  "units": "mm",
+  "rooms": [
+    {"id": "R1", "name": "living_room", "area_m2": 28, "doors": 2, "windows": 2},
+    {"id": "R2", "name": "bedroom", "area_m2": 16, "doors": 1, "windows": 1},
+    {"id": "R3", "name": "kitchen", "area_m2": 12, "doors": 1, "windows": 1}
+  ],
+  "walls": [
+    {"id": "W1", "type": "external", "thickness_mm": 240, "from": [0, 0], "to": [8000, 0]},
+    {"id": "W2", "type": "external", "thickness_mm": 240, "from": [8000, 0], "to": [8000, 6000]},
+    {"id": "W3", "type": "external", "thickness_mm": 240, "from": [8000, 6000], "to": [0, 6000]},
+    {"id": "W4", "type": "external", "thickness_mm": 240, "from": [0, 6000], "to": [0, 0]},
+    {"id": "W5", "type": "internal", "thickness_mm": 120, "from": [4000, 0], "to": [4000, 6000]}
+  ],
+  "openings": [
+    {"id": "D1", "kind": "door", "wall_id": "W1", "width_mm": 900, "offset_mm": 500},
+    {"id": "D2", "kind": "door", "wall_id": "W5", "width_mm": 900, "offset_mm": 1500},
+    {"id": "WIN1", "kind": "window", "wall_id": "W2", "width_mm": 1500, "offset_mm": 1000},
+    {"id": "WIN2", "kind": "window", "wall_id": "W3", "width_mm": 1200, "offset_mm": 2000}
+  ],
+  "plumbing_points": [],
+  "electrical_points": []
+}

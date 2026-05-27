@@ -1,0 +1,376 @@
+# ArchDraft-AI Construction Document Rule Pack
+# Based on AIA CAD Layer Guidelines (NCS v5) + GB/T 50001-2017
+
+meta:
+  version: "1.0.0"
+  description: "Full construction document rule pack"
+  standards_ref:
+    - "AIA CAD Layer Guidelines (NCS v5)"
+    - "GB/T 50001-2017"
+    - "ISO 128"
+
+layers:
+  A-WALL:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.50
+    description: "Walls - full-height, cut in plan"
+  A-WALL-PATT:
+    color: 8
+    linetype: CONTINUOUS
+    lineweight: 0.05
+    description: "Wall poche / hatch pattern"
+  A-WALL-LOW:
+    color: 8
+    linetype: HIDDEN
+    lineweight: 0.18
+    description: "Low walls / half-height"
+  A-WALL-PRHT:
+    color: 9
+    linetype: PHANTOM
+    lineweight: 0.13
+    description: "Walls above / overhead"
+  A-DOOR:
+    color: 2
+    linetype: CONTINUOUS
+    lineweight: 0.25
+    description: "Doors and door swings"
+  A-DOOR-IDEN:
+    color: 2
+    linetype: CONTINUOUS
+    lineweight: 0.13
+    description: "Door tags / identifiers"
+  A-GLAZ:
+    color: 4
+    linetype: CONTINUOUS
+    lineweight: 0.25
+    description: "Windows and glazing"
+  A-GLAZ-IDEN:
+    color: 4
+    linetype: CONTINUOUS
+    lineweight: 0.13
+    description: "Window tags / identifiers"
+  A-STAIR:
+    color: 6
+    linetype: CONTINUOUS
+    lineweight: 0.25
+    description: "Stairs"
+  A-ANNO-TEXT:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.18
+    description: "Text, room labels, notes"
+  A-ANNO-DIMS:
+    color: 3
+    linetype: CONTINUOUS
+    lineweight: 0.13
+    description: "Dimension lines"
+  A-ANNO-TITL:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.30
+    description: "Title block text"
+  A-ANNO-KEYN:
+    color: 1
+    linetype: CONTINUOUS
+    lineweight: 0.18
+    description: "Keyed notes"
+  A-ANNO-SYMB:
+    color: 1
+    linetype: CONTINUOUS
+    lineweight: 0.13
+    description: "Section marks, elevation tags"
+  A-GRID:
+    color: 1
+    linetype: DASHDOT
+    lineweight: 0.15
+    description: "Column / axis grid lines"
+  A-GRID-TEXT:
+    color: 1
+    linetype: CONTINUOUS
+    lineweight: 0.15
+    description: "Axis bubble labels"
+  A-GRID-BUBL:
+    color: 1
+    linetype: CONTINUOUS
+    lineweight: 0.15
+    description: "Axis bubble circles"
+  A-ELEV-OUTL:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.50
+    description: "Elevation outlines"
+  A-ELEV-WALL:
+    color: 9
+    linetype: CONTINUOUS
+    lineweight: 0.25
+    description: "Elevation wall faces"
+  A-ELEV-GLAZ:
+    color: 4
+    linetype: CONTINUOUS
+    lineweight: 0.18
+    description: "Elevation windows"
+  A-ELEV-DOOR:
+    color: 2
+    linetype: CONTINUOUS
+    lineweight: 0.25
+    description: "Elevation doors"
+  A-ELEV-ROOF:
+    color: 6
+    linetype: CONTINUOUS
+    lineweight: 0.35
+    description: "Roof lines"
+  A-ELEV-GRAD:
+    color: 3
+    linetype: PHANTOM
+    lineweight: 0.35
+    description: "Grade line"
+  A-ELEV-PATT:
+    color: 8
+    linetype: CONTINUOUS
+    lineweight: 0.05
+    description: "Elevation material hatches"
+  A-ELEV-TEXT:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.18
+    description: "Elevation annotations"
+  A-ELEV-DIMS:
+    color: 3
+    linetype: CONTINUOUS
+    lineweight: 0.13
+    description: "Elevation dimension strings"
+  A-SECT-CUT:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.50
+    description: "Section cut outlines"
+  A-SECT-PATT:
+    color: 8
+    linetype: CONTINUOUS
+    lineweight: 0.05
+    description: "Section material hatches"
+  A-SECT-BKGD:
+    color: 9
+    linetype: CONTINUOUS
+    lineweight: 0.18
+    description: "Section background"
+  A-SECT-TEXT:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.18
+    description: "Section annotations"
+  A-SECT-DIMS:
+    color: 3
+    linetype: CONTINUOUS
+    lineweight: 0.13
+    description: "Section dimension strings"
+  S-COLS:
+    color: 1
+    linetype: CONTINUOUS
+    lineweight: 0.35
+    description: "Columns"
+  S-BEAM:
+    color: 1
+    linetype: DASHED
+    lineweight: 0.30
+    description: "Beams"
+  S-JOIS:
+    color: 8
+    linetype: DASHED
+    lineweight: 0.18
+    description: "Joists"
+  S-FOOT:
+    color: 1
+    linetype: DASHED
+    lineweight: 0.25
+    description: "Footings"
+  S-SLAB:
+    color: 8
+    linetype: CONTINUOUS
+    lineweight: 0.13
+    description: "Slabs"
+  S-ANNO-TEXT:
+    color: 1
+    linetype: CONTINUOUS
+    lineweight: 0.18
+    description: "Structural text"
+  A-SCHD-LINE:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.25
+    description: "Schedule table lines"
+  A-SCHD-TEXT:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.18
+    description: "Schedule table text"
+  A-SCHD-HEAD:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.35
+    description: "Schedule header lines"
+  A-TTLB-BORD:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.50
+    description: "Title block border"
+  A-TTLB-LINE:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.25
+    description: "Title block internal lines"
+  A-TTLB-TEXT:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.18
+    description: "Title block text"
+  A-TTLB-LOGO:
+    color: 7
+    linetype: CONTINUOUS
+    lineweight: 0.30
+    description: "Title block heavy lines"
+
+linetypes:
+  CONTINUOUS:
+    dxf_name: CONTINUOUS
+    description: "Continuous"
+  DASHED:
+    dxf_name: DASHED
+    description: "Dashed / hidden"
+  DASHDOT:
+    dxf_name: DASHDOT
+    description: "Dash-dot / centerlines"
+  HIDDEN:
+    dxf_name: HIDDEN
+    description: "Hidden edges"
+  PHANTOM:
+    dxf_name: PHANTOM
+    description: "Phantom / reference"
+  CENTER:
+    dxf_name: CENTER
+    description: "Centerlines"
+
+text_heights:
+  general_note: 2.5
+  dimension: 2.5
+  room_label: 3.5
+  room_number: 4.0
+  title_large: 6.0
+  title_medium: 5.0
+  title_small: 3.5
+  sheet_number: 5.0
+  schedule_header: 3.5
+  schedule_body: 3.0
+  schedule_title: 5.0
+  elevation_mark: 3.5
+  section_mark: 3.5
+  grid_label: 3.5
+
+wall_types:
+  external:
+    thickness_mm: 240
+    material: brick
+    description: "External load-bearing cavity wall"
+  internal:
+    thickness_mm: 120
+    material: timber_frame
+    description: "Internal partition wall"
+  party:
+    thickness_mm: 200
+    material: cmu
+    description: "Party wall between units"
+  foundation:
+    thickness_mm: 300
+    material: concrete
+    description: "Reinforced concrete foundation wall"
+  retaining:
+    thickness_mm: 350
+    material: concrete
+    description: "Retaining wall below grade"
+
+material_hatches:
+  concrete:
+    description: "Reinforced concrete"
+    pattern: "cross"
+    spacing_mm: 3.0
+    angle_deg: 45
+    layer: A-SECT-PATT
+  earth:
+    description: "Earth / soil"
+    pattern: "diagonal"
+    spacing_mm: 2.0
+    angle_deg: 45
+    layer: A-SECT-PATT
+  brick:
+    description: "Brick facing"
+    pattern: "horizontal"
+    spacing_mm: 2.0
+    angle_deg: 0
+    layer: A-ELEV-PATT
+  insulation:
+    description: "Rigid insulation"
+    pattern: "cross"
+    spacing_mm: 2.0
+    angle_deg: 30
+    layer: A-SECT-PATT
+  timber:
+    description: "Timber"
+    pattern: "diagonal"
+    spacing_mm: 1.5
+    angle_deg: 30
+    layer: A-SECT-PATT
+  steel:
+    description: "Steel"
+    pattern: "cross"
+    spacing_mm: 1.0
+    angle_deg: 45
+    layer: A-SECT-PATT
+  gypsum:
+    description: "Gypsum board"
+    pattern: "cross"
+    spacing_mm: 5.0
+    angle_deg: 45
+    layer: A-SECT-PATT
+
+sheet_sizes:
+  A3:
+    width_mm: 420
+    height_mm: 297
+    scale_factor: 100
+  A2:
+    width_mm: 594
+    height_mm: 420
+    scale_factor: 100
+  A1:
+    width_mm: 841
+    height_mm: 594
+    scale_factor: 100
+
+title_block:
+  project_name: "ARCHDRAFT PROJECT"
+  drawing_title: "Architectural Plan"
+  scale: "1:100"
+  sheet_number: "A-101"
+  sheet_name: "GROUND FLOOR PLAN"
+  units: "mm"
+  date_field: true
+  drawn_by: "ArchDraft-AI"
+  checked_by: "________"
+  approved_by: "________"
+  revision: "A"
+  revision_date: ""
+  revision_description: "Issued for Review"
+
+dimension_style:
+  tick_size_mm: 2.0
+  offset_from_object_mm: 800
+  tier_spacing_mm: 800
+  witness_line_extension_mm: 200
+  text_offset_mm: 350
+
+symbols:
+  section_mark_radius_mm: 6.0
+  elevation_mark_radius_mm: 6.0
+  grid_bubble_radius_mm: 4.0
+  north_arrow_radius_mm: 12.0

@@ -1,0 +1,294 @@
+{
+  "building_type": "industrial",
+  "building_name": "WAREHOUSE UNIT 3A",
+  "floors": 1,
+  "scale": "1:200",
+  "units": "mm",
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "Warehouse",
+      "area_m2": 120.0,
+      "doors": 2,
+      "windows": 3,
+      "floor_finish": "concrete",
+      "wall_finish": "paint",
+      "ceiling_finish": "gypsum_board"
+    },
+    {
+      "id": "R2",
+      "name": "Office",
+      "area_m2": 20.0,
+      "doors": 1,
+      "windows": 1,
+      "floor_finish": "vinyl",
+      "wall_finish": "paint",
+      "ceiling_finish": "gypsum_board"
+    }
+  ],
+  "walls": [
+    {
+      "id": "W1",
+      "type": "external",
+      "material": "steel_frame",
+      "thickness_mm": 300.0,
+      "height_mm": 6000.0,
+      "from": [
+        0.0,
+        0.0
+      ],
+      "to": [
+        15000.0,
+        0.0
+      ]
+    },
+    {
+      "id": "W2",
+      "type": "external",
+      "material": "steel_frame",
+      "thickness_mm": 300.0,
+      "height_mm": 6000.0,
+      "from": [
+        15000.0,
+        0.0
+      ],
+      "to": [
+        15000.0,
+        10000.0
+      ]
+    },
+    {
+      "id": "W3",
+      "type": "external",
+      "material": "steel_frame",
+      "thickness_mm": 300.0,
+      "height_mm": 6000.0,
+      "from": [
+        15000.0,
+        10000.0
+      ],
+      "to": [
+        0.0,
+        10000.0
+      ]
+    },
+    {
+      "id": "W4",
+      "type": "external",
+      "material": "steel_frame",
+      "thickness_mm": 300.0,
+      "height_mm": 6000.0,
+      "from": [
+        0.0,
+        10000.0
+      ],
+      "to": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "W5",
+      "type": "internal",
+      "material": "timber_frame",
+      "thickness_mm": 120.0,
+      "height_mm": 3000.0,
+      "from": [
+        5000.0,
+        7000.0
+      ],
+      "to": [
+        5000.0,
+        10000.0
+      ]
+    },
+    {
+      "id": "W6",
+      "type": "internal",
+      "material": "timber_frame",
+      "thickness_mm": 120.0,
+      "height_mm": 3000.0,
+      "from": [
+        0.0,
+        7000.0
+      ],
+      "to": [
+        5000.0,
+        7000.0
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "id": "D1",
+      "kind": "door",
+      "wall_id": "W1",
+      "width_mm": 3000.0,
+      "height_mm": 4000.0,
+      "sill_height_mm": 0,
+      "offset_mm": 4000.0,
+      "tag": "D-01",
+      "fire_rating": ""
+    },
+    {
+      "id": "D2",
+      "kind": "door",
+      "wall_id": "W5",
+      "width_mm": 900.0,
+      "height_mm": 2100.0,
+      "sill_height_mm": 0,
+      "offset_mm": 500.0,
+      "tag": "D-02",
+      "fire_rating": ""
+    },
+    {
+      "id": "WIN1",
+      "kind": "window",
+      "wall_id": "W2",
+      "width_mm": 1800.0,
+      "height_mm": 1200.0,
+      "sill_height_mm": 1200.0,
+      "offset_mm": 2000.0,
+      "tag": "W-01",
+      "fire_rating": ""
+    },
+    {
+      "id": "WIN2",
+      "kind": "window",
+      "wall_id": "W3",
+      "width_mm": 1800.0,
+      "height_mm": 1200.0,
+      "sill_height_mm": 1200.0,
+      "offset_mm": 3000.0,
+      "tag": "W-02",
+      "fire_rating": ""
+    }
+  ],
+  "plumbing_fixtures": [],
+  "electrical_fixtures": [],
+  "structural_elements": [
+    {
+      "id": "C1",
+      "type": "column",
+      "material": "steel",
+      "width_mm": 300.0,
+      "depth_mm": 300.0,
+      "from": [
+        0.0,
+        0.0
+      ],
+      "to": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "C2",
+      "type": "column",
+      "material": "steel",
+      "width_mm": 300.0,
+      "depth_mm": 300.0,
+      "from": [
+        7500.0,
+        0.0
+      ],
+      "to": [
+        7500.0,
+        0.0
+      ]
+    },
+    {
+      "id": "C3",
+      "type": "column",
+      "material": "steel",
+      "width_mm": 300.0,
+      "depth_mm": 300.0,
+      "from": [
+        15000.0,
+        0.0
+      ],
+      "to": [
+        15000.0,
+        0.0
+      ]
+    },
+    {
+      "id": "C4",
+      "type": "column",
+      "material": "steel",
+      "width_mm": 300.0,
+      "depth_mm": 300.0,
+      "from": [
+        0.0,
+        10000.0
+      ],
+      "to": [
+        0.0,
+        10000.0
+      ]
+    },
+    {
+      "id": "C5",
+      "type": "column",
+      "material": "steel",
+      "width_mm": 300.0,
+      "depth_mm": 300.0,
+      "from": [
+        7500.0,
+        10000.0
+      ],
+      "to": [
+        7500.0,
+        10000.0
+      ]
+    },
+    {
+      "id": "C6",
+      "type": "column",
+      "material": "steel",
+      "width_mm": 300.0,
+      "depth_mm": 300.0,
+      "from": [
+        15000.0,
+        10000.0
+      ],
+      "to": [
+        15000.0,
+        10000.0
+      ]
+    }
+  ],
+  "elevations": [],
+  "sections": [
+    {
+      "section": {
+        "id": "S1",
+        "label": "C-C",
+        "cut_line": [
+          [
+            7500.0,
+            -1000.0
+          ],
+          [
+            7500.0,
+            11000.0
+          ]
+        ],
+        "direction": "east"
+      },
+      "floor_count": 1,
+      "floor_to_floor_mm": 6000.0,
+      "foundation_depth_mm": 1500.0,
+      "slab_thickness_mm": 200.0,
+      "wall_thickness_mm": 300.0,
+      "roof_type": "gable",
+      "roof_pitch_deg": 15.0,
+      "ridge_height_mm": 9000.0,
+      "walls_along_cut": [],
+      "openings_along_cut": []
+    }
+  ],
+  "door_schedule": null,
+  "window_schedule": null,
+  "room_finish_schedule": null
+}

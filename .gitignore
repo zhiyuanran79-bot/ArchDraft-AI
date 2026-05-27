@@ -5,5 +5,8 @@ __pycache__/
 venv/
 .env
 .DS_Store
-archdraft/output/
-.superpowers/
+output/
+*.dxf
+*.png
+
+.night-shift/
