@@ -106,6 +106,75 @@ class TestDXFGeneration:
                     assert os.path.exists(path)
 
 
+class TestVLM:
+    def test_system_prompt_exists(self):
+        from archdraft.vlm_prompt import SYSTEM_PROMPT
+        assert len(SYSTEM_PROMPT) > 100
+        assert "architectural" in SYSTEM_PROMPT.lower()
+        assert "JSON" in SYSTEM_PROMPT
+
+    def test_mock_vlm_residential(self):
+        from archdraft.vlm_client import MockVLMClient
+        client = MockVLMClient()
+        model = client.analyze("fake.png", {"building_type": "residential", "floors": 1})
+        assert model.building_type.value == "residential"
+        assert len(model.rooms) >= 3
+        assert len(model.walls) >= 5
+
+    def test_mock_vlm_commercial(self):
+        from archdraft.vlm_client import MockVLMClient
+        client = MockVLMClient()
+        model = client.analyze("fake.png", {"building_type": "commercial", "floors": 1})
+        assert model.building_type.value == "commercial"
+        assert len(model.rooms) >= 4
+
+    def test_mock_vlm_industrial(self):
+        from archdraft.vlm_client import MockVLMClient
+        client = MockVLMClient()
+        model = client.analyze("fake.png", {"building_type": "industrial", "floors": 1})
+        assert model.building_type.value == "industrial"
+        assert len(model.rooms) >= 2
+
+
+class TestRuleEngine:
+    def test_load_rules(self):
+        from archdraft.rules_engine import RuleEngine
+        engine = RuleEngine()
+        assert "layers" in engine.rules
+        assert "A-WALL" in engine.rules["layers"]
+        assert engine.get_text_height("dimension") > 0
+        assert engine.get_wall_thickness("external") == 240
+
+    def test_get_layer(self):
+        from archdraft.rules_engine import RuleEngine
+        engine = RuleEngine()
+        layer = engine.get_layer("A-WALL")
+        assert layer["color"] == 7
+        assert layer["lineweight"] > 0
+
+
+class TestCLI:
+    def test_builtin_residential(self):
+        from archdraft.generate import _builtin_example
+        model = _builtin_example("residential")
+        assert model.building_name is not None
+        assert len(model.rooms) >= 3
+        # Verify structural elements
+        assert len(model.structural_elements) >= 1
+        # Verify sections
+        assert len(model.sections) >= 1
+
+    def test_builtin_commercial(self):
+        from archdraft.generate import _builtin_example
+        model = _builtin_example("commercial")
+        assert model.building_type.value == "commercial"
+
+    def test_builtin_industrial(self):
+        from archdraft.generate import _builtin_example
+        model = _builtin_example("industrial")
+        assert model.building_type.value == "industrial"
+
+
 def _make_residential_model():
     return BuildingModel(
         building_type="residential", building_name="Test House",

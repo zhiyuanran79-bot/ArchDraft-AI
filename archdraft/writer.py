@@ -165,137 +165,11 @@ def add_title_block(msp, rules, scale, sheet_number, sheet_name, drawing_title):
             (cx, cy), align=TextEntityAlignment.MIDDLE_CENTER)
 
 
-# ── Floor Plan ───────────────────────────────────────────────────────────────
-
-def draw_floor_plan(writer, model, output_dir, job_id):
-    """Generate A-101 Ground Floor Plan with walls, openings, poché, grid, dims."""
+def draw_elevations(writer, model, output_dir, job_id):
+    """Generate A-201: detailed exterior elevations with openings and materials."""
     msp = writer.msp
     walls = model.walls
     openings = model.openings
-
-    # ── Walls ──
-    for w in walls:
-        x1, y1 = w.from_
-        x2, y2 = w.to
-        t = w.thickness_mm / 2
-        dx, dy = x2 - x1, y2 - y1
-        length = math.hypot(dx, dy)
-        if length == 0: continue
-        nx = -dy / length; ny = dx / length
-        # Center line
-        msp.add_line((x1, y1), (x2, y2), dxfattribs={"layer": "A-GRID"})
-        # Two wall faces
-        pts = [(x1 + nx * t, y1 + ny * t), (x2 + nx * t, y2 + ny * t),
-               (x1 - nx * t, y1 - ny * t), (x2 - nx * t, y2 - ny * t)]
-        msp.add_line(pts[0], pts[1], dxfattribs={"layer": "A-WALL"})
-        msp.add_line(pts[2], pts[3], dxfattribs={"layer": "A-WALL"})
-        msp.add_line(pts[0], pts[2], dxfattribs={"layer": "A-WALL"})
-        msp.add_line(pts[3], pts[1], dxfattribs={"layer": "A-WALL"})
-        # Wall poché (fill interior of wall rectangle)
-        layer_hatch = "A-WALL-PATT"
-        try:
-            mat_cfg = writer.rules.rules.get("material_hatches", {}).get(w.material.value if hasattr(w.material, 'value') else "brick", {})
-            spacing = mat_cfg.get("spacing_mm", 3)
-            angle = mat_cfg.get("angle_deg", 45)
-            func = HATCH_FUNCS.get(mat_cfg.get("pattern", "cross"), _hatch_cross)
-            func(msp, min(x1, x2) - t, min(y1, y2) - t, max(x1, x2) + t, max(y1, y2) + t,
-                 spacing * 50, angle, layer_hatch)
-        except Exception:
-            pass
-
-    # ── Openings ──
-    wall_map = {w.id: w for w in walls}
-    for op in openings:
-        w = wall_map.get(op.wall_id)
-        if w is None: continue
-        x1, y1 = w.from_; x2, y2 = w.to
-        dx, dy = x2 - x1, y2 - y1
-        length = math.hypot(dx, dy)
-        if length == 0: continue
-        ux, uy = dx / length, dy / length
-        nx, ny = -dy / length, dx / length
-        t = w.thickness_mm / 2
-        off = op.offset_mm; wid = op.width_mm
-        ox, oy = x1 + ux * off, y1 + uy * off
-        ex, ey = ox + ux * wid, oy + uy * wid
-        layer = "A-DOOR" if op.kind.value == "door" else "A-GLAZ"
-        id_layer = "A-DOOR-IDEN" if op.kind.value == "door" else "A-GLAZ-IDEN"
-
-        if op.kind.value == "door":
-            # Jambs
-            msp.add_line((ox, oy), (ox + nx * DOOR_JAMB_EXT, oy + ny * DOOR_JAMB_EXT), dxfattribs={"layer": layer})
-            msp.add_line((ex, ey), (ex + nx * DOOR_JAMB_EXT, ey + ny * DOOR_JAMB_EXT), dxfattribs={"layer": layer})
-            # Door leaf
-            msp.add_line((ox, oy), (ex, ey), dxfattribs={"layer": layer})
-            # Swing arc
-            wall_angle = math.degrees(math.atan2(dy, dx))
-            msp.add_arc(center=(ox, oy), radius=wid, start_angle=wall_angle,
-                        end_angle=wall_angle + 90, dxfattribs={"layer": layer})
-        else:
-            wo = t * WINDOW_OFFSET_FACTOR
-            msp.add_line((ox + nx * wo, oy + ny * wo), (ex + nx * wo, ey + ny * wo), dxfattribs={"layer": layer})
-            msp.add_line((ox - nx * wo, oy - ny * wo), (ex - nx * wo, ey - ny * wo), dxfattribs={"layer": layer})
-            msp.add_line((ox + nx * wo, oy + ny * wo), (ox - nx * wo, oy - ny * wo), dxfattribs={"layer": layer})
-            msp.add_line((ex + nx * wo, ey + ny * wo), (ex - nx * wo, ey - ny * wo), dxfattribs={"layer": layer})
-
-        # Tag
-        tag = op.tag if op.tag else (f"D-{op.id}" if op.kind.value == "door" else f"W-{op.id}")
-        mid_x, mid_y = (ox + ex) / 2, (oy + ey) / 2
-        tag_x = mid_x + nx * 600; tag_y = mid_y + ny * 600
-        msp.add_text(tag, height=writer.text_h("dimension"),
-                     dxfattribs={"layer": id_layer}).set_placement((tag_x, tag_y),
-                     align=TextEntityAlignment.MIDDLE_CENTER)
-
-    # ── Axis grid ──
-    _draw_axis_grid(msp, writer, walls)
-
-    # ── Dimension lines ──
-    _draw_dimensions(msp, writer, walls, openings)
-
-    # ── Room labels ──
-    if walls:
-        xs = [p[0] for w in walls for p in (w.from_, w.to)]
-        ys = [p[1] for w in walls for p in (w.from_, w.to)]
-        min_x, max_x, min_y, max_y = min(xs), max(xs), min(ys), max(ys)
-    else:
-        min_x = min_y = 0; max_x = max_y = 6000
-    n = len(model.rooms)
-    if n == 1:
-        positions = [((min_x + max_x) / 2, (min_y + max_y) / 2)]
-    else:
-        cols = int(math.ceil(math.sqrt(n)))
-        rows = int(math.ceil(n / cols))
-        cw = (max_x - min_x) / cols if cols else 6000
-        ch = (max_y - min_y) / rows if rows else 6000
-        positions = [(min_x + cw * (i % cols + 0.5), min_y + ch * (i // cols + 0.5)) for i in range(n)]
-    th = writer.text_h("room_label")
-    for (lx, ly), room in zip(positions, model.rooms):
-        msp.add_text(f"{room.name}\n{room.area_m2:.1f} m\xb2", height=th,
-                     dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement((lx, ly))
-
-    # ── North arrow ──
-    _draw_north_arrow(msp, writer, min_x - 2000, max_y + 3000)
-
-    # ── Section / elevation markers ──
-    _draw_section_markers(msp, writer, model, walls)
-
-    # ── Title block ──
-    add_title_block(msp, writer.rules, model.scale, "A-101", "GROUND FLOOR PLAN", "Architectural Floor Plan")
-
-    # ── General notes ──
-    _draw_general_notes(msp, writer)
-
-    path = os.path.join(output_dir, "A-101_plan.dxf")
-    writer.save(path)
-    return path
-
-
-# ── Elevations ───────────────────────────────────────────────────────────────
-
-def draw_elevations(writer, model, output_dir, job_id):
-    """Generate A-201: exterior elevations for all defined faces."""
-    msp = writer.msp
-    walls = model.walls
     if not walls:
         return None
 
@@ -303,55 +177,132 @@ def draw_elevations(writer, model, output_dir, job_id):
     ys = [p[1] for w in walls for p in (w.from_, w.to)]
     bld_w = max(xs) - min(xs)
     bld_d = max(ys) - min(ys)
-    ridge_h = 6000
-    eave_h = 3000
+    wall_h = 3000
+    ridge_h = 6000 if not (hasattr(model, 'sections') and model.sections) else (
+        model.sections[0].ridge_height_mm if model.sections else 6000)
     grade_off = 300
+    th = writer.text_h("dimension")
 
-    # Override from model if available
-    if model.elevations:
-        for elev in model.elevations:
-            ridge_h = elev.ridge_height_mm
-            eave_h = elev.eave_height_mm
-            grade_off = elev.grade_offset_mm
+    # Group openings by wall to determine which appear on each face
+    wall_map = {w.id: w for w in walls}
+    face_openings = {"NORTH": [], "SOUTH": [], "EAST": [], "WEST": []}
 
-    # Draw 4 elevations in a 2×2 grid on the sheet
-    faces = [("NORTH", 0, bld_d), ("SOUTH", bld_d, 0), ("EAST", bld_w, 0), ("WEST", 0, bld_w)]
-    cols = [(10000, 32000), (45000, 32000)]
-    rows = [(43000, 7000), (23000, 7000)]
+    for op in openings:
+        w = wall_map.get(op.wall_id)
+        if not w: continue
+        x1, y1 = w.from_; x2, y2 = w.to
+        # Determine face based on wall orientation
+        dx_w = abs(x2 - x1); dy_w = abs(y2 - y1)
+        is_horiz = dy_w < dx_w
+        if is_horiz:
+            face = "SOUTH" if y1 < max(ys) / 2 else "NORTH"
+        else:
+            face = "EAST" if x1 > max(xs) / 2 else "WEST"
+        # Compute position along wall
+        length = math.hypot(x2 - x1, y2 - y1) or 1
+        pos_ratio = op.offset_mm / length
+        face_openings[face].append((op, pos_ratio, length))
 
-    for i, (label, face_w, _) in enumerate(faces):
-        ox, oy = cols[i % 2][0], rows[i // 2][0]
-        scale = 1.0
-        fw = (face_w if face_w > 0 else bld_w) * scale
+    faces = [
+        ("SOUTH", bld_w, "南立面"),
+        ("EAST", bld_d, "东立面"),
+        ("NORTH", bld_w, "北立面"),
+        ("WEST", bld_d, "西立面"),
+    ]
 
-        # Grade line
+    # 2×2 layout on A1 sheet
+    positions = [(10000, 43000), (45000, 43000), (10000, 23000), (45000, 23000)]
+
+    for i, (label, fw_orig, cn_label) in enumerate(faces):
+        ox, oy = positions[i]
+        fw = fw_orig if fw_orig > 0 else bld_w
+
+        # Earth/grade — hatched area below grade
         grade_y = oy - grade_off
-        msp.add_line((ox - 1500, grade_y), (ox + fw + 1500, grade_y),
-                     dxfattribs={"layer": "A-ELEV-GRAD"})
-        msp.add_text("GRADE", height=writer.text_h("dimension"),
-                     dxfattribs={"layer": "A-ELEV-TEXT"}).set_placement((ox - 1000, grade_y))
+        msp.add_line((ox - 1500, grade_y), (ox + fw + 1500, grade_y), dxfattribs={"layer": "A-ELEV-GRAD"})
+        for hx in range(int(ox - 1500), int(ox + fw + 1500), 200):
+            msp.add_line((hx, grade_y - 500), (hx + 100, grade_y), dxfattribs={"layer": "A-SECT-PATT"})
+        msp.add_text("室外地面", height=th, dxfattribs={"layer": "A-ELEV-TEXT"}).set_placement(
+            (ox + fw + 500, grade_y))
 
-        # Building outline
+        # Wall base and top
         msp.add_line((ox, oy), (ox + fw, oy), dxfattribs={"layer": "A-ELEV-OUTL"})
-        msp.add_line((ox, oy), (ox, oy + eave_h), dxfattribs={"layer": "A-ELEV-OUTL"})
-        msp.add_line((ox + fw, oy), (ox + fw, oy + eave_h), dxfattribs={"layer": "A-ELEV-OUTL"})
+        msp.add_line((ox, oy), (ox, oy + wall_h), dxfattribs={"layer": "A-ELEV-OUTL"})
+        msp.add_line((ox + fw, oy), (ox + fw, oy + wall_h), dxfattribs={"layer": "A-ELEV-OUTL"})
+        msp.add_line((ox, oy + wall_h), (ox + fw, oy + wall_h), dxfattribs={"layer": "A-ELEV-OUTL"})
 
-        # Roof (gable)
+        # Brick coursing lines on wall face
+        course_h = 75  # brick course height in mm
+        for cy in range(int(oy), int(oy + wall_h), course_h):
+            msp.add_line((ox + 20, cy), (ox + fw - 20, cy), dxfattribs={"layer": "A-ELEV-PATT"})
+
+        # Roof
         mid_x = ox + fw / 2
-        msp.add_line((ox, oy + eave_h), (mid_x, oy + ridge_h), dxfattribs={"layer": "A-ELEV-ROOF"})
-        msp.add_line((mid_x, oy + ridge_h), (ox + fw, oy + eave_h), dxfattribs={"layer": "A-ELEV-ROOF"})
+        msp.add_line((ox - 300, oy + wall_h), (mid_x, oy + ridge_h), dxfattribs={"layer": "A-ELEV-ROOF"})
+        msp.add_line((mid_x, oy + ridge_h), (ox + fw + 300, oy + wall_h), dxfattribs={"layer": "A-ELEV-ROOF"})
+        # Roof tile lines
+        for rt in range(int(oy + wall_h), int(oy + ridge_h), 150):
+            frac = (rt - oy - wall_h) / (ridge_h - wall_h) if ridge_h > wall_h else 0
+            rx1 = ox - 300 + frac * (mid_x - ox + 300)
+            rx2 = ox + fw + 300 - frac * (ox + fw + 300 - mid_x)
+            msp.add_line((rx1, rt), (rx2, rt), dxfattribs={"layer": "A-ELEV-PATT"})
 
-        # Elevation label
-        msp.add_text(f"{label} ELEVATION", height=writer.text_h("title_medium"),
+        # Windows and doors on this face
+        for op, pos_ratio, wall_len in face_openings.get(label, []):
+            wx = ox + pos_ratio * fw
+            ww = (op.width_mm / wall_len) * fw if wall_len > 0 else op.width_mm
+            op_bottom = oy + (op.sill_height_mm if hasattr(op, 'sill_height_mm') and op.sill_height_mm > 0 else 0)
+            op_top = op_bottom + (op.height_mm if hasattr(op, 'height_mm') else 2100)
+
+            if op.kind.value == "window":
+                # Window frame and glazing
+                msp.add_line((wx, op_bottom), (wx + ww, op_bottom), dxfattribs={"layer": "A-ELEV-GLAZ"})
+                msp.add_line((wx, op_bottom), (wx, op_top), dxfattribs={"layer": "A-ELEV-GLAZ"})
+                msp.add_line((wx + ww, op_bottom), (wx + ww, op_top), dxfattribs={"layer": "A-ELEV-GLAZ"})
+                msp.add_line((wx, op_top), (wx + ww, op_top), dxfattribs={"layer": "A-ELEV-GLAZ"})
+                # Mullion
+                msp.add_line((wx + ww / 2, op_bottom), (wx + ww / 2, op_top), dxfattribs={"layer": "A-ELEV-GLAZ"})
+                # Sill
+                msp.add_line((wx - 50, op_bottom - 20), (wx + ww + 50, op_bottom - 20), dxfattribs={"layer": "A-ELEV-OUTL"})
+                tag = op.tag or ""
+                msp.add_text(tag, height=th * 0.7, dxfattribs={"layer": "A-ELEV-TEXT"}).set_placement(
+                    (wx + ww / 2, op_bottom - 200), align=TextEntityAlignment.MIDDLE_CENTER)
+            else:
+                # Door
+                msp.add_line((wx, oy), (wx, oy + op_top), dxfattribs={"layer": "A-ELEV-DOOR"})
+                msp.add_line((wx + ww, oy), (wx + ww, oy + op_top), dxfattribs={"layer": "A-ELEV-DOOR"})
+                msp.add_line((wx, oy + op_top), (wx + ww, oy + op_top), dxfattribs={"layer": "A-ELEV-DOOR"})
+                tag = op.tag or ""
+                msp.add_text(tag, height=th * 0.7, dxfattribs={"layer": "A-ELEV-TEXT"}).set_placement(
+                    (wx + ww / 2, op_top + 200), align=TextEntityAlignment.MIDDLE_CENTER)
+
+        # Downpipe
+        dp_x = ox + fw - 300
+        msp.add_line((dp_x, oy - grade_off), (dp_x, oy + wall_h), dxfattribs={"layer": "A-ELEV-WALL"})
+        msp.add_text("雨水管", height=th * 0.7, dxfattribs={"layer": "A-ELEV-TEXT"}).set_placement(
+            (dp_x + 200, (oy + oy + wall_h) / 2))
+
+        # Elevation title
+        msp.add_text(f"{cn_label} 1:100", height=writer.text_h("title_medium"),
                      dxfattribs={"layer": "A-ELEV-TEXT"}).set_placement(
             (ox + fw / 2, oy + ridge_h + 1500), align=TextEntityAlignment.MIDDLE_CENTER)
 
-        # Height dimensions
-        for hy, hlabel in [(oy, "FFL ±0.000"), (oy + eave_h, f"EAVE +{eave_h}"),
-                            (oy + ridge_h, f"RIDGE +{ridge_h}")]:
-            msp.add_line((ox + fw + 800, hy), (ox + fw + 1200, hy), dxfattribs={"layer": "A-ELEV-DIMS"})
-            msp.add_text(hlabel, height=writer.text_h("dimension"),
-                         dxfattribs={"layer": "A-ELEV-DIMS"}).set_placement((ox + fw + 1400, hy))
+        # Height dimension string
+        for hy2, hl2 in [(oy, "±0.000"), (oy + wall_h, f"{wall_h/1000:.3f}"),
+                           (oy + ridge_h, f"{ridge_h/1000:.3f}")]:
+            msp.add_line((ox + fw + 800, hy2), (ox + fw + 1200, hy2), dxfattribs={"layer": "A-ELEV-DIMS"})
+            msp.add_text(hl2, height=th, dxfattribs={"layer": "A-ELEV-DIMS"}).set_placement(
+                (ox + fw + 1400, hy2))
+
+    # Material legend
+    mat_x, mat_y = 60000, 8000
+    msp.add_text("外立面材料说明:", height=th, dxfattribs={"layer": "A-ELEV-TEXT"}).set_placement((mat_x, mat_y))
+    for mi, (mt, md) in enumerate([
+        ("墙面: 真石漆涂料 (浅米色)", ""), ("窗框: 断桥铝合金 (深灰色)", ""),
+        ("屋面: 深灰色水泥瓦", ""), ("勒脚: 仿石砖贴面 h=600mm", ""),
+    ]):
+        msp.add_text(mt, height=th * 0.75, dxfattribs={"layer": "A-ELEV-TEXT"}).set_placement(
+            (mat_x, mat_y - 400 - mi * 350))
 
     add_title_block(msp, writer.rules, model.scale, "A-201", "EXTERIOR ELEVATIONS", "Architectural Elevations")
 
@@ -669,79 +620,3 @@ def _draw_general_notes(msp, writer):
             (nx, ny - i * 600))
 
 
-# ── Construction Doc Set Generator ───────────────────────────────────────────
-
-def generate_construction_docs(model, output_dir, job_id):
-    """Generate full construction drawing set from BuildingModel.
-
-    Returns dict of sheet_paths keyed by sheet number.
-    """
-    os.makedirs(output_dir, exist_ok=True)
-    sheets = {}
-
-    # A-101: Floor Plan
-    writer = DXFWriter()
-    sheets["A-101"] = draw_floor_plan(writer, model, output_dir, job_id)
-
-    # A-201: Elevations
-    writer = DXFWriter()
-    sheets["A-201"] = draw_elevations(writer, model, output_dir, job_id)
-
-    # A-301: Section
-    writer = DXFWriter()
-    sheets["A-301"] = draw_section(writer, model, output_dir, job_id)
-
-    # A-601: Schedules
-    writer = DXFWriter()
-    sheets["A-601"] = draw_schedules(writer, model, output_dir, job_id)
-
-    # Write combined JSON
-    json_path = os.path.join(output_dir, "building_model.json")
-    with open(json_path, "w") as f:
-        json.dump(model.model_dump(by_alias=True), f, indent=2, default=str)
-
-    # Write assumptions checklist
-    checklist = os.path.join(output_dir, "review_checklist.md")
-    with open(checklist, "w") as f:
-        f.write("# Construction Document Review Checklist\n\n")
-        f.write("## General\n")
-        f.write("- [ ] All sheets present and numbered per NCS standards\n")
-        f.write("- [ ] Title blocks complete with revision dates\n")
-        f.write("- [ ] Scale bars and north arrows present on plans\n\n")
-        f.write("## Floor Plan (A-101)\n")
-        f.write("- [ ] All dimensions verified against architectural program\n")
-        f.write("- [ ] Wall types and thicknesses per structural design\n")
-        f.write("- [ ] Door swings correct for egress paths\n")
-        f.write("- [ ] Window sizes meet ventilation and daylight requirements\n")
-        f.write("- [ ] Room areas and finishes verified\n\n")
-        f.write("## Elevations (A-201)\n")
-        f.write("- [ ] All four elevations present and coordinated with plans\n")
-        f.write("- [ ] Floor-to-floor heights match structural drawings\n")
-        f.write("- [ ] Material callouts match specifications\n")
-        f.write("- [ ] Roof pitch and ridge height verified\n\n")
-        f.write("## Section (A-301)\n")
-        f.write("- [ ] Foundation depth matches geotechnical report\n")
-        f.write("- [ ] Slab thickness and reinforcement per structural\n")
-        f.write("- [ ] Wall section assembly layers verified\n")
-        f.write("- [ ] Insulation and waterproofing locations shown\n\n")
-        f.write("## Schedules (A-601)\n")
-        f.write("- [ ] All doors tagged and sizes verified\n")
-        f.write("- [ ] Window U-values and SHGC meet energy code\n")
-        f.write("- [ ] Room finishes match interior design spec\n")
-        f.write("- [ ] Hardware sets coordinated with door types\n\n")
-        f.write("## Disclaimer\n\n")
-        f.write("**AI-GENERATED CONSTRUCTION DOCUMENTS — NOT FOR SUBMISSION**\n\n")
-        f.write("These drawings are AI-generated drafts and require:\n")
-        f.write("- Review by a licensed architect or structural engineer\n")
-        f.write("- Verification of all dimensions and code compliance\n")
-        f.write("- Coordination with MEP and other disciplines\n")
-        f.write("- Approval by the authority having jurisdiction (AHJ)\n\n")
-        f.write("The AI operator assumes no liability for errors or omissions.\n")
-
-    # Write disclaimer
-    disc_src = os.path.join(os.path.dirname(__file__), "disclaimer.txt")
-    if os.path.exists(disc_src):
-        import shutil
-        shutil.copy(disc_src, os.path.join(output_dir, "disclaimer.txt"))
-
-    return {"sheets": sheets, "json_path": json_path, "checklist_path": checklist}
