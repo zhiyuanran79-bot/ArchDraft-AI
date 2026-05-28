@@ -11,18 +11,24 @@ Use this skill when users ask to:
 - Convert floor plan images to CAD drawings
 - Generate door/window schedules or room finish schedules
 
-## Supported Sheet Types (NCS Numbering)
+## Supported Sheet Types
 
-| Sheet | Title | Scale | Description |
-|-------|-------|-------|-------------|
-| A-101 | Ground Floor Plan | 1:100 | Full floor plan with walls, openings, rooms, axis grid, dimensions, notes |
-| A-201 | Exterior Elevations | 1:100 | N/S/E/W elevations with grade lines, roof, height callouts |
-| A-301 | Building Section | 1:100 | Cross-section showing foundation, structure, floors, roof |
-| A-501 | Wall Section Detail | 1:20 | Full assembly: brick veneer → cavity → insulation → sheathing → stud → gypsum |
-| A-502 | Foundation Detail | 1:20 | Footing, stem wall, slab-on-grade, DPC, drain, waterproofing |
-| A-504 | Roof Eave Detail | 1:20 | Rafter, fascia, soffit, gutter, roof assembly |
-| A-505 | Stair Detail | 1:50 | Stair section with risers/treads, landing, handrail + plan view |
-| A-601 | Schedules | — | Door schedule, window schedule, room finish schedule tables |
+| Sheet | Title | Scale | Discipline |
+|-------|-------|-------|------------|
+| A-101 | Ground Floor Plan | 1:100 | Architectural |
+| A-201 | Exterior Elevations (4 faces) | 1:100 | Architectural |
+| A-301 | Building Section | 1:100 | Architectural |
+| A-501 | Wall Section Detail | 1:20 | Architectural |
+| A-502 | Foundation Detail | 1:20 | Architectural |
+| A-504 | Roof Eave Detail | 1:20 | Architectural |
+| A-505 | Stair Detail | 1:50 | Architectural |
+| A-601 | Door/Window/Finish Schedules | — | Architectural |
+| S-101 | Foundation Plan | 1:100 | Structural |
+| S-201 | Column Layout + Schedule | 1:100 | Structural |
+| S-301 | Beam Layout + Reinforcement | 1:100 | Structural |
+| S-401 | Slab Reinforcement Plan | 1:100 | Structural |
+| M-101 | Plumbing Fixture Plan | 1:100 | Mechanical |
+| E-101 | Electrical Layout Plan | 1:100 | Electrical |
 
 ## Usage
 

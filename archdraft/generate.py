@@ -9,7 +9,8 @@ Usage:
 import argparse, json, os, sys
 
 from .schemas import BuildingModel
-from .writer import generate_construction_docs, DXFWriter
+from .writer import DXFWriter, draw_elevations, draw_section, draw_schedules
+from .construction_plan import generate_construction_floor_plan
 from .detail_writer import (
     draw_wall_section, draw_foundation_detail, draw_roof_eave_detail, draw_stair_detail,
 )
@@ -21,11 +22,9 @@ def main():
     group.add_argument("--json", help="Path to BuildingModel JSON file")
     group.add_argument("--type", choices=["residential", "commercial", "industrial"], help="Generate from built-in example")
     parser.add_argument("--output", "-o", default="./output", help="Output directory (default: ./output)")
-    parser.add_argument("--sheets", nargs="+",
-                        default=["A-101", "A-201", "A-301", "A-501", "A-502", "A-504", "A-505", "A-601"],
-                        help="Sheets to generate (default: all 8 sheets)")
-    parser.add_argument("--detail-only", action="store_true", help="Generate only detail sheets (A-5xx)")
+    parser.add_argument("--full", action="store_true", help="Generate full set (arch + struct + MEP)")
     parser.add_argument("--png", action="store_true", help="Render PNG previews for all sheets")
+    parser.add_argument("--svg", action="store_true", help="Render SVG previews for all sheets")
     args = parser.parse_args()
 
     if args.json:
@@ -39,50 +38,109 @@ def main():
 
     job_id = os.path.basename(args.output.rstrip("/"))
     print(f"\nGenerating construction document set to {args.output}/\n")
+    os.makedirs(args.output, exist_ok=True)
 
-    result = generate_construction_docs(model, args.output, job_id)
+    result = {"sheets": {}}
 
-    # Generate detail sheets
-    if any(s in args.sheets for s in ["A-501", "A-502", "A-504", "A-505"]):
-        print("Generating construction details (1:20 scale)...")
-        for sheet_id, draw_func in [
-            ("A-501", draw_wall_section),
-            ("A-502", draw_foundation_detail),
-            ("A-504", draw_roof_eave_detail),
-            ("A-505", draw_stair_detail),
-        ]:
-            if sheet_id in args.sheets:
-                try:
-                    writer = DXFWriter()
-                    path = draw_func(writer, model, args.output, job_id)
-                    result["sheets"][sheet_id] = path
-                    print(f"  [✓] {sheet_id}: {path}")
-                except Exception as e:
-                    print(f"  [✗] {sheet_id}: {e}")
+    # A-101: Construction floor plan
+    print("Architectural drawings:")
+    path = generate_construction_floor_plan(model, args.output, job_id)
+    result["sheets"]["A-101"] = path
+    print(f"  [✓] A-101: {path}")
+
+    # A-201, A-301, A-601 via writer
+    for sheet_id, draw_func in [
+        ("A-201", draw_elevations), ("A-301", draw_section), ("A-601", draw_schedules),
+    ]:
+        try:
+            w = DXFWriter()
+            p = draw_func(w, model, args.output, job_id)
+            if p: result["sheets"][sheet_id] = p; print(f"  [✓] {sheet_id}: {p}")
+        except Exception as e:
+            print(f"  [✗] {sheet_id}: {e}")
+
+    # A-5xx details
+    print("Construction details (1:20):")
+    for sheet_id, draw_func in [
+        ("A-501", draw_wall_section), ("A-502", draw_foundation_detail),
+        ("A-504", draw_roof_eave_detail), ("A-505", draw_stair_detail),
+    ]:
+        try:
+            w = DXFWriter()
+            p = draw_func(w, model, args.output, job_id)
+            if p: result["sheets"][sheet_id] = p; print(f"  [✓] {sheet_id}: {p}")
+        except Exception as e:
+            print(f"  [✗] {sheet_id}: {e}")
+
+    # Structural + MEP (--full flag)
+    if args.full:
+        print("Structural drawings:")
+        from .structural import generate_structural_docs
+        s_sheets = generate_structural_docs(model, args.output, job_id)
+        result["sheets"].update(s_sheets)
+        for sid, p in s_sheets.items():
+            print(f"  [✓] {sid}: {p}")
+
+        print("MEP drawings:")
+        from .mep import generate_mep_docs
+        m_sheets = generate_mep_docs(model, args.output, job_id)
+        result["sheets"].update(m_sheets)
+        for sid, p in m_sheets.items():
+            print(f"  [✓] {sid}: {p}")
 
     print("Sheets generated:")
     for sheet_id, path in sorted(result["sheets"].items()):
         exists = "✓" if path and os.path.exists(path) else "✗"
         print(f"  [{exists}] {sheet_id}: {path}")
-    print(f"\nJSON model:      {result['json_path']}")
-    print(f"Review checklist: {result['checklist_path']}")
+    print(f"\nTotal: {len(result['sheets'])} sheets generated to {args.output}/")
 
     # Render PNG previews
     if args.png:
-        print("\nRendering PNG previews...")
+        print("\nRendering PNGs...")
         from ezdxf import recover
-        from ezdxf.addons.drawing import matplotlib as dxf_preview
-        import os as _os
-        for sheet_id, path in sorted(result["sheets"].items()):
-            if path and _os.path.exists(path):
+        from ezdxf.addons.drawing import matplotlib as dxf_plt
+        from ezdxf.addons.drawing.config import Configuration, LineweightPolicy
+        config = Configuration(lineweight_scaling=8.0, lineweight_policy=LineweightPolicy.ABSOLUTE)
+        for sid, path in sorted(result["sheets"].items()):
+            if path and os.path.exists(path):
                 try:
                     doc, auditor = recover.readfile(path)
-                    out = path.replace('.dxf', '.png')
-                    dxf_preview.qsave(doc.modelspace(), out, dpi=150, backend='agg',
-                                      bg='#FFFFFF', fg='#000000', size_inches=(16, 11))
-                    print(f"  [✓] {sheet_id} PNG: {out}")
+                    png = path.replace('.dxf', '.png')
+                    dxf_plt.qsave(doc.modelspace(), png, dpi=500, backend='agg',
+                                  bg='#FFFFFF', fg='#000000', config=config, size_inches=(16,11))
+                    print(f"  [✓] {sid} PNG: {os.path.getsize(png)//1024}KB")
                 except Exception as e:
-                    print(f"  [✗] {sheet_id} PNG: {e}")
+                    print(f"  [✗] {sid} PNG: {e}")
+
+    # Render SVG previews
+    if args.svg:
+        print("\nRendering SVGs...")
+        from ezdxf import recover
+        from ezdxf.addons.drawing import RenderContext, Frontend
+        from ezdxf.addons.drawing.svg import SVGRenderBackend
+        from ezdxf.addons.drawing.layout import Page, Settings, Margins, PageAlignment, Units
+        from ezdxf.addons.drawing.config import Configuration, LineweightPolicy
+        import xml.etree.ElementTree as ET
+        config = Configuration(lineweight_scaling=5.0, lineweight_policy=LineweightPolicy.ABSOLUTE)
+        page = Page(841, 594, units=Units.mm, margins=Margins.all(10))
+        settings = Settings(fit_page=True, page_alignment=PageAlignment.MIDDLE_CENTER)
+        for sid, path in sorted(result["sheets"].items()):
+            if path and os.path.exists(path):
+                try:
+                    doc, auditor = recover.readfile(path)
+                    backend = SVGRenderBackend(page, settings)
+                    ctx = RenderContext(doc)
+                    fe = Frontend(ctx, backend, config=config)
+                    fe.draw_layout(doc.modelspace(), finalize=True)
+                    backend.finalize()
+                    root = backend.get_xml_root_element()
+                    xml_str = ET.tostring(root, encoding='unicode')
+                    svg_path = path.replace('.dxf', '.svg')
+                    with open(svg_path, 'w') as f:
+                        f.write('<?xml version="1.0"?>\n' + xml_str)
+                    print(f"  [✓] {sid} SVG: {os.path.getsize(svg_path)//1024}KB")
+                except Exception as e:
+                    print(f"  [✗] {sid} SVG: {e}")
 
     assumptions = [
         "Slab thickness assumed 150mm — verify against structural design",
