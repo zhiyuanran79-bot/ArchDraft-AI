@@ -3,8 +3,8 @@ import json
 import base64
 from abc import ABC, abstractmethod
 from typing import Optional
-from .schemas import BuildingModel, Room, Wall, Opening
-from .vlm_prompt import SYSTEM_PROMPT
+from archdraft.schemas import BuildingModel, Room, Wall, Opening
+from archdraft.vlm.prompt import SYSTEM_PROMPT
 
 
 class VLMClient(ABC):
