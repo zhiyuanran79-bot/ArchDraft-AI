@@ -2,4 +2,4 @@
 
 from archdraft.vlm.client import MockVLMClient, OpenAIVLMClient, VLMClient, get_vlm_client
 
-__all__ = ["VLMClient", "MockVLMClient", "OpenAIVLMClient", "get_vlm_client"]
+__all__ = ["MockVLMClient", "OpenAIVLMClient", "VLMClient", "get_vlm_client"]

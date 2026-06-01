@@ -3,10 +3,11 @@
 import math
 import os
 
-from archdraft.dxf.writer import DXFWriter
-from archdraft.dxf.title_block import add_title_block
-from archdraft.dxf.hatching import hatch_cross
 from ezdxf.enums import TextEntityAlignment
+
+from archdraft.dxf.hatching import hatch_cross
+from archdraft.dxf.title_block import add_title_block
+from archdraft.dxf.writer import DXFWriter
 
 
 def generate_structural(model, output_dir, job_id):

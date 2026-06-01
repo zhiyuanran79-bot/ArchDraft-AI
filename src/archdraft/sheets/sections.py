@@ -1,12 +1,12 @@
 """A-301: Building cross-section."""
 
-import math
 import os
 
-from archdraft.dxf.writer import DXFWriter
-from archdraft.dxf.title_block import add_title_block
-from archdraft.dxf.hatching import hatch_cross
 from ezdxf.enums import TextEntityAlignment
+
+from archdraft.dxf.hatching import hatch_cross
+from archdraft.dxf.title_block import add_title_block
+from archdraft.dxf.writer import DXFWriter
 
 
 def generate_sections(model, output_dir, job_id):
@@ -19,7 +19,6 @@ def generate_sections(model, output_dir, job_id):
         return None
 
     xs = [p[0] for w in walls for p in (w.from_, w.to)]
-    ys = [p[1] for w in walls for p in (w.from_, w.to)]
     bld_w = max(xs) - min(xs)
 
     ox, oy = 20000, 18000
@@ -41,10 +40,11 @@ def generate_sections(model, output_dir, job_id):
     hatch_cross(msp, ox, f_bottom, ox + fw, grade_y, 300, 45, "A-SECT-PATT")
 
     ft_w, ft_h = 800, 400
-    msp.add_line((ox - (ft_w - fw) / 2, f_bottom), (ox - (ft_w - fw) / 2, f_bottom - ft_h), dxfattribs={"layer": "A-SECT-CUT"})
-    msp.add_line((ox - (ft_w - fw) / 2, f_bottom - ft_h), (ox + fw + (ft_w - fw) / 2, f_bottom - ft_h), dxfattribs={"layer": "A-SECT-CUT"})
-    msp.add_line((ox + fw + (ft_w - fw) / 2, f_bottom - ft_h), (ox + fw + (ft_w - fw) / 2, f_bottom), dxfattribs={"layer": "A-SECT-CUT"})
-    hatch_cross(msp, ox - (ft_w - fw) / 2, f_bottom - ft_h, ox + fw + (ft_w - fw) / 2, f_bottom,
+    ft_ol = (ft_w - fw) / 2
+    msp.add_line((ox - ft_ol, f_bottom), (ox - ft_ol, f_bottom - ft_h), dxfattribs={"layer": "A-SECT-CUT"})
+    msp.add_line((ox - ft_ol, f_bottom - ft_h), (ox + fw + ft_ol, f_bottom - ft_h), dxfattribs={"layer": "A-SECT-CUT"})
+    msp.add_line((ox + fw + ft_ol, f_bottom - ft_h), (ox + fw + ft_ol, f_bottom), dxfattribs={"layer": "A-SECT-CUT"})
+    hatch_cross(msp, ox - ft_ol, f_bottom - ft_h, ox + fw + ft_ol, f_bottom,
                 200, 45, "A-SECT-PATT")
 
     msp.add_line((ox + fw, oy + slab_t), (ox + sw, oy + slab_t), dxfattribs={"layer": "A-SECT-CUT"})

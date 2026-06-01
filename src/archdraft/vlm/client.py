@@ -1,15 +1,15 @@
-import os
-import json
 import base64
+import json
+import os
 from abc import ABC, abstractmethod
-from typing import Optional
-from archdraft.schemas import BuildingModel, Room, Wall, Opening
+
+from archdraft.schemas import BuildingModel, Opening, Room, Wall
 from archdraft.vlm.prompt import SYSTEM_PROMPT
 
 
 class VLMClient(ABC):
     @abstractmethod
-    def analyze(self, image_path: str, params: Optional[dict] = None) -> BuildingModel:
+    def analyze(self, image_path: str, params: dict | None = None) -> BuildingModel:
         ...
 
 
@@ -94,7 +94,7 @@ class MockVLMClient(VLMClient):
             plumbing_points=[], electrical_points=[],
         )
 
-    def analyze(self, image_path: str, params: Optional[dict] = None) -> BuildingModel:
+    def analyze(self, image_path: str, params: dict | None = None) -> BuildingModel:
         floors = params.get("floors", 1) if params else 1
         scale = params.get("scale", "1:100") if params else "1:100"
         building_type = params.get("building_type", "residential") if params else "residential"
@@ -122,7 +122,7 @@ class OpenAIVLMClient(VLMClient):
         self.api_key = api_key or os.environ.get("VLM_API_KEY", "")
         self.model = model or os.environ.get("VLM_MODEL", "gpt-4o")
 
-    def analyze(self, image_path: str, params: Optional[dict] = None) -> BuildingModel:
+    def analyze(self, image_path: str, params: dict | None = None) -> BuildingModel:
         import httpx
 
         if not self.api_key:

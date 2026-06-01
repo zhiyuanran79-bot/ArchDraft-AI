@@ -3,9 +3,11 @@
 import math
 import os
 
-from archdraft.dxf.writer import DXFWriter
-from archdraft.dxf.title_block import add_title_block
 from ezdxf.enums import TextEntityAlignment
+
+from archdraft.dxf.title_block import add_title_block
+from archdraft.dxf.writer import DXFWriter
+
 
 def generate_mep(model, output_dir, job_id):
     """Generate MEP drawing set."""
@@ -56,7 +58,7 @@ def _draw_plumbing_plan(writer, model, output_dir, job_id):
 
     n = len(rooms)
     if n > 0:
-        cols = int(math.ceil(math.sqrt(n)))
+        cols = math.ceil(math.sqrt(n))
         bw_f = max(xs) - min(xs)
         ch = (max(ys) - min(ys)) / cols if cols else 0
 
@@ -118,7 +120,7 @@ def _draw_electrical_plan(writer, model, output_dir, job_id):
 
     n = len(rooms)
     if n > 0:
-        cols = int(math.ceil(math.sqrt(n)))
+        cols = math.ceil(math.sqrt(n))
         bw_f = max(xs) - min(xs)
         ch = (max(ys) - min(ys)) / cols if cols else 0
 

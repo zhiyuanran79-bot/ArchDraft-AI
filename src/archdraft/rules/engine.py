@@ -25,7 +25,7 @@ class RuleEngine:
     def __init__(self, pack_path: str | None = None) -> None:
         if pack_path is None:
             pack_path = os.path.join(os.path.dirname(__file__), "pack_v0.yaml")
-        with open(pack_path, "r", encoding="utf-8") as f:
+        with open(pack_path, encoding="utf-8") as f:
             data = yaml.safe_load(f)
         if not isinstance(data, dict):
             raise ConfigurationError(f"Invalid rule pack: expected dict, got {type(data).__name__}")

@@ -6,7 +6,6 @@ import sys
 
 import click
 
-from archdraft.core.errors import ArchDraftError
 from archdraft.core.logging import get_logger, setup_logging
 from archdraft.core.registry import SheetRegistry
 from archdraft.schemas import BuildingModel
@@ -38,7 +37,7 @@ def _render_png(sheet_id: str, path: str) -> None:
     from ezdxf.addons.drawing import matplotlib as dxf_plt
     from ezdxf.addons.drawing.config import Configuration, LineweightPolicy
 
-    doc, auditor = recover.readfile(path)
+    doc, _ = recover.readfile(path)
     png_path = path.replace(".dxf", ".png")
     config = Configuration(
         lineweight_scaling=8.0, lineweight_policy=LineweightPolicy.ABSOLUTE
@@ -65,7 +64,7 @@ def _render_svg(sheet_id: str, path: str) -> None:
     from ezdxf.addons.drawing.layout import Margins, Page, PageAlignment, Settings, Units
     from ezdxf.addons.drawing.svg import SVGRenderBackend
 
-    doc, auditor = recover.readfile(path)
+    doc, _ = recover.readfile(path)
     page = Page(841, 594, units=Units.mm, margins=Margins.all(10))
     settings = Settings(fit_page=True, page_alignment=PageAlignment.MIDDLE_CENTER)
     config = Configuration(lineweight_scaling=5.0, lineweight_policy=LineweightPolicy.ABSOLUTE)
@@ -135,14 +134,14 @@ def generate(json_path: str | None, building_type: str | None, output: str, full
         logger.info("  [%s] %s: %s", status, sid, p)
 
     logger.info("Total: %d sheets generated to %s/", len(results), output)
-    click.echo("Total: {} sheets generated to {}/".format(len(results), output))
+    click.echo(f"Total: {len(results)} sheets generated to {output}/")
 
     if png:
         for sid, path in sorted(results.items()):
             if path and os.path.exists(path):
                 try:
                     _render_png(sid, path)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     logger.warning("  [PNG] %s failed: %s", sid, e)
 
     if svg:
@@ -150,7 +149,7 @@ def generate(json_path: str | None, building_type: str | None, output: str, full
             if path and os.path.exists(path):
                 try:
                     _render_svg(sid, path)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     logger.warning("  [SVG] %s failed: %s", sid, e)
 
     click.echo("\nAssumptions made (review required):")
@@ -176,7 +175,7 @@ def preview(json_path: str, output: str, sheets: tuple[str, ...]) -> None:
         if path and os.path.exists(path):
             try:
                 _render_png(sid, path)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 logger.warning("  [PNG] %s failed: %s", sid, e)
 
 
@@ -185,93 +184,123 @@ def preview(json_path: str, output: str, sheets: tuple[str, ...]) -> None:
 
 def _builtin_example(typ: str) -> BuildingModel:
     """Return a realistic BuildingModel for demo purposes."""
-    from archdraft.schemas import Opening, Room, Wall
+    from archdraft.schemas import (
+        BuildingType,
+        FinishMaterial,
+        Opening,
+        OpeningKind,
+        Room,
+        Wall,
+        WallMaterial,
+        WallType,
+    )
+
+    def wall(
+        wall_id: str,
+        wall_type: WallType,
+        material: WallMaterial,
+        thickness_mm: float,
+        start: tuple[float, float],
+        end: tuple[float, float],
+        height_mm: float = 3000,
+    ) -> Wall:
+        return Wall.model_validate(
+            {
+                "id": wall_id,
+                "type": wall_type,
+                "material": material,
+                "thickness_mm": thickness_mm,
+                "height_mm": height_mm,
+                "from": start,
+                "to": end,
+            }
+        )
 
     if typ == "residential":
         return BuildingModel(
-            building_type="residential", building_name="NHG LANEY HOUSE — UNIT 106/206",
+            building_type=BuildingType.RESIDENTIAL, building_name="NHG LANEY HOUSE — UNIT 106/206",
             floors=1, scale="1:100",
             rooms=[
-                Room(id="R1", name="Living+Dining", area_m2=31.3, doors=2, windows=2, floor_finish="hardwood", wall_finish="paint", ceiling_finish="gypsum_board"),
-                Room(id="R2", name="Master_Bedroom", area_m2=15.0, doors=1, windows=1, floor_finish="hardwood", wall_finish="paint", ceiling_finish="gypsum_board"),
-                Room(id="R3", name="Bedroom_2", area_m2=12.9, doors=1, windows=1, floor_finish="carpet", wall_finish="paint", ceiling_finish="gypsum_board"),
-                Room(id="R4", name="Kitchen", area_m2=8.4, doors=1, windows=1, floor_finish="tile", wall_finish="tile", ceiling_finish="gypsum_board"),
-                Room(id="R5", name="Bathroom", area_m2=5.0, doors=1, windows=1, floor_finish="tile", wall_finish="tile", ceiling_finish="gypsum_board"),
-                Room(id="R6", name="Entry_Hall", area_m2=4.4, doors=2, windows=0, floor_finish="tile", wall_finish="paint", ceiling_finish="gypsum_board"),
+                Room(id="R1", name="Living+Dining", area_m2=31.3, doors=2, windows=2, floor_finish=FinishMaterial.HARDWOOD, wall_finish=FinishMaterial.PAINT, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
+                Room(id="R2", name="Master_Bedroom", area_m2=15.0, doors=1, windows=1, floor_finish=FinishMaterial.HARDWOOD, wall_finish=FinishMaterial.PAINT, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
+                Room(id="R3", name="Bedroom_2", area_m2=12.9, doors=1, windows=1, floor_finish=FinishMaterial.CARPET, wall_finish=FinishMaterial.PAINT, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
+                Room(id="R4", name="Kitchen", area_m2=8.4, doors=1, windows=1, floor_finish=FinishMaterial.TILE, wall_finish=FinishMaterial.TILE, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
+                Room(id="R5", name="Bathroom", area_m2=5.0, doors=1, windows=1, floor_finish=FinishMaterial.TILE, wall_finish=FinishMaterial.TILE, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
+                Room(id="R6", name="Entry_Hall", area_m2=4.4, doors=2, windows=0, floor_finish=FinishMaterial.TILE, wall_finish=FinishMaterial.PAINT, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
             ],
             walls=[
-                Wall(id="W1", type="external", material="brick", thickness_mm=240, height_mm=3000, from_=[0, 0], to=[11000, 0]),
-                Wall(id="W2", type="external", material="brick", thickness_mm=240, height_mm=3000, from_=[11000, 0], to=[11000, 7000]),
-                Wall(id="W3", type="external", material="brick", thickness_mm=240, height_mm=3000, from_=[11000, 7000], to=[0, 7000]),
-                Wall(id="W4", type="external", material="brick", thickness_mm=240, height_mm=3000, from_=[0, 7000], to=[0, 0]),
-                Wall(id="W5", type="internal", material="timber_frame", thickness_mm=120, height_mm=3000, from_=[5900, 0], to=[5900, 7000]),
-                Wall(id="W6", type="internal", material="timber_frame", thickness_mm=120, height_mm=3000, from_=[5900, 3500], to=[10200, 3500]),
-                Wall(id="W7", type="internal", material="timber_frame", thickness_mm=120, height_mm=3000, from_=[9800, 200], to=[9800, 3500]),
-                Wall(id="W8", type="internal", material="timber_frame", thickness_mm=120, height_mm=3000, from_=[9800, 2000], to=[11000, 2000]),
-                Wall(id="W9", type="internal", material="timber_frame", thickness_mm=120, height_mm=3000, from_=[0, 5300], to=[4400, 5300]),
+                wall("W1", WallType.EXTERNAL, WallMaterial.BRICK, 240, (0, 0), (11000, 0)),
+                wall("W2", WallType.EXTERNAL, WallMaterial.BRICK, 240, (11000, 0), (11000, 7000)),
+                wall("W3", WallType.EXTERNAL, WallMaterial.BRICK, 240, (11000, 7000), (0, 7000)),
+                wall("W4", WallType.EXTERNAL, WallMaterial.BRICK, 240, (0, 7000), (0, 0)),
+                wall("W5", WallType.INTERNAL, WallMaterial.TIMBER_FRAME, 120, (5900, 0), (5900, 7000)),
+                wall("W6", WallType.INTERNAL, WallMaterial.TIMBER_FRAME, 120, (5900, 3500), (10200, 3500)),
+                wall("W7", WallType.INTERNAL, WallMaterial.TIMBER_FRAME, 120, (9800, 200), (9800, 3500)),
+                wall("W8", WallType.INTERNAL, WallMaterial.TIMBER_FRAME, 120, (9800, 2000), (11000, 2000)),
+                wall("W9", WallType.INTERNAL, WallMaterial.TIMBER_FRAME, 120, (0, 5300), (4400, 5300)),
             ],
             openings=[
-                Opening(id="D1", kind="door", wall_id="W1", width_mm=1000, height_mm=2100, offset_mm=2000, tag="D-01", fire_rating="FD30"),
-                Opening(id="D2", kind="door", wall_id="W5", width_mm=900, height_mm=2100, offset_mm=3800, tag="D-02"),
-                Opening(id="D3", kind="door", wall_id="W5", width_mm=900, height_mm=2100, offset_mm=2200, tag="D-03"),
-                Opening(id="D4", kind="door", wall_id="W7", width_mm=800, height_mm=2100, offset_mm=500, tag="D-04"),
-                Opening(id="D5", kind="door", wall_id="W9", width_mm=900, height_mm=2100, offset_mm=1500, tag="D-05"),
-                Opening(id="WIN1", kind="window", wall_id="W2", width_mm=1800, height_mm=1200, sill_height_mm=900, offset_mm=1000, tag="W-01"),
-                Opening(id="WIN2", kind="window", wall_id="W2", width_mm=1500, height_mm=1200, sill_height_mm=900, offset_mm=4500, tag="W-02"),
-                Opening(id="WIN3", kind="window", wall_id="W3", width_mm=1800, height_mm=1200, sill_height_mm=900, offset_mm=2500, tag="W-03"),
-                Opening(id="WIN4", kind="window", wall_id="W4", width_mm=1500, height_mm=1200, sill_height_mm=900, offset_mm=800, tag="W-04"),
-                Opening(id="WIN5", kind="window", wall_id="W4", width_mm=1200, height_mm=1200, sill_height_mm=900, offset_mm=3500, tag="W-05"),
-                Opening(id="WIN6", kind="window", wall_id="W8", width_mm=800, height_mm=600, sill_height_mm=1500, offset_mm=600, tag="W-06"),
+                Opening(id="D1", kind=OpeningKind.DOOR, wall_id="W1", width_mm=1000, height_mm=2100, offset_mm=2000, tag="D-01", fire_rating="FD30"),
+                Opening(id="D2", kind=OpeningKind.DOOR, wall_id="W5", width_mm=900, height_mm=2100, offset_mm=3800, tag="D-02"),
+                Opening(id="D3", kind=OpeningKind.DOOR, wall_id="W5", width_mm=900, height_mm=2100, offset_mm=2200, tag="D-03"),
+                Opening(id="D4", kind=OpeningKind.DOOR, wall_id="W7", width_mm=800, height_mm=2100, offset_mm=500, tag="D-04"),
+                Opening(id="D5", kind=OpeningKind.DOOR, wall_id="W9", width_mm=900, height_mm=2100, offset_mm=1500, tag="D-05"),
+                Opening(id="WIN1", kind=OpeningKind.WINDOW, wall_id="W2", width_mm=1800, height_mm=1200, sill_height_mm=900, offset_mm=1000, tag="W-01"),
+                Opening(id="WIN2", kind=OpeningKind.WINDOW, wall_id="W2", width_mm=1500, height_mm=1200, sill_height_mm=900, offset_mm=4500, tag="W-02"),
+                Opening(id="WIN3", kind=OpeningKind.WINDOW, wall_id="W3", width_mm=1800, height_mm=1200, sill_height_mm=900, offset_mm=2500, tag="W-03"),
+                Opening(id="WIN4", kind=OpeningKind.WINDOW, wall_id="W4", width_mm=1500, height_mm=1200, sill_height_mm=900, offset_mm=800, tag="W-04"),
+                Opening(id="WIN5", kind=OpeningKind.WINDOW, wall_id="W4", width_mm=1200, height_mm=1200, sill_height_mm=900, offset_mm=3500, tag="W-05"),
+                Opening(id="WIN6", kind=OpeningKind.WINDOW, wall_id="W8", width_mm=800, height_mm=600, sill_height_mm=1500, offset_mm=600, tag="W-06"),
             ],
         )
     elif typ == "commercial":
         return BuildingModel(
-            building_type="commercial", building_name="OFFICE TENANT FIT-OUT",
+            building_type=BuildingType.COMMERCIAL, building_name="OFFICE TENANT FIT-OUT",
             floors=1, scale="1:100",
             rooms=[
-                Room(id="R1", name="Open_Office", area_m2=72, doors=2, windows=4, floor_finish="carpet", wall_finish="paint", ceiling_finish="gypsum_board"),
-                Room(id="R2", name="Reception", area_m2=18, doors=1, windows=2, floor_finish="tile", wall_finish="paint", ceiling_finish="gypsum_board"),
-                Room(id="R3", name="Meeting_Room", area_m2=24, doors=1, windows=1, floor_finish="carpet", wall_finish="paint", ceiling_finish="gypsum_board"),
-                Room(id="R4", name="Kitchenette", area_m2=10, doors=1, windows=1, floor_finish="vinyl", wall_finish="tile", ceiling_finish="gypsum_board"),
+                Room(id="R1", name="Open_Office", area_m2=72, doors=2, windows=4, floor_finish=FinishMaterial.CARPET, wall_finish=FinishMaterial.PAINT, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
+                Room(id="R2", name="Reception", area_m2=18, doors=1, windows=2, floor_finish=FinishMaterial.TILE, wall_finish=FinishMaterial.PAINT, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
+                Room(id="R3", name="Meeting_Room", area_m2=24, doors=1, windows=1, floor_finish=FinishMaterial.CARPET, wall_finish=FinishMaterial.PAINT, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
+                Room(id="R4", name="Kitchenette", area_m2=10, doors=1, windows=1, floor_finish=FinishMaterial.VINYL, wall_finish=FinishMaterial.TILE, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
             ],
             walls=[
-                Wall(id="W1", type="external", material="cmu", thickness_mm=240, height_mm=3500, from_=[0, 0], to=[12000, 0]),
-                Wall(id="W2", type="external", material="cmu", thickness_mm=240, height_mm=3500, from_=[12000, 0], to=[12000, 9000]),
-                Wall(id="W3", type="external", material="cmu", thickness_mm=240, height_mm=3500, from_=[12000, 9000], to=[0, 9000]),
-                Wall(id="W4", type="external", material="cmu", thickness_mm=240, height_mm=3500, from_=[0, 9000], to=[0, 0]),
-                Wall(id="W5", type="internal", material="timber_frame", thickness_mm=120, height_mm=3500, from_=[0, 3000], to=[4000, 3000]),
-                Wall(id="W6", type="internal", material="timber_frame", thickness_mm=120, height_mm=3500, from_=[8000, 3000], to=[12000, 3000]),
+                wall("W1", WallType.EXTERNAL, WallMaterial.CMU, 240, (0, 0), (12000, 0), 3500),
+                wall("W2", WallType.EXTERNAL, WallMaterial.CMU, 240, (12000, 0), (12000, 9000), 3500),
+                wall("W3", WallType.EXTERNAL, WallMaterial.CMU, 240, (12000, 9000), (0, 9000), 3500),
+                wall("W4", WallType.EXTERNAL, WallMaterial.CMU, 240, (0, 9000), (0, 0), 3500),
+                wall("W5", WallType.INTERNAL, WallMaterial.TIMBER_FRAME, 120, (0, 3000), (4000, 3000), 3500),
+                wall("W6", WallType.INTERNAL, WallMaterial.TIMBER_FRAME, 120, (8000, 3000), (12000, 3000), 3500),
             ],
             openings=[
-                Opening(id="D1", kind="door", wall_id="W1", width_mm=1500, height_mm=2100, offset_mm=2000, tag="D-01"),
-                Opening(id="D2", kind="door", wall_id="W5", width_mm=900, height_mm=2100, offset_mm=1500, tag="D-02"),
-                Opening(id="D3", kind="door", wall_id="W6", width_mm=900, height_mm=2100, offset_mm=1500, tag="D-03"),
-                Opening(id="WIN1", kind="window", wall_id="W2", width_mm=2000, height_mm=1500, sill_height_mm=900, offset_mm=1000, tag="W-01"),
-                Opening(id="WIN2", kind="window", wall_id="W2", width_mm=2000, height_mm=1500, sill_height_mm=900, offset_mm=5000, tag="W-02"),
-                Opening(id="WIN3", kind="window", wall_id="W3", width_mm=2000, height_mm=1500, sill_height_mm=900, offset_mm=1000, tag="W-03"),
-                Opening(id="WIN4", kind="window", wall_id="W3", width_mm=2000, height_mm=1500, sill_height_mm=900, offset_mm=5000, tag="W-04"),
+                Opening(id="D1", kind=OpeningKind.DOOR, wall_id="W1", width_mm=1500, height_mm=2100, offset_mm=2000, tag="D-01"),
+                Opening(id="D2", kind=OpeningKind.DOOR, wall_id="W5", width_mm=900, height_mm=2100, offset_mm=1500, tag="D-02"),
+                Opening(id="D3", kind=OpeningKind.DOOR, wall_id="W6", width_mm=900, height_mm=2100, offset_mm=1500, tag="D-03"),
+                Opening(id="WIN1", kind=OpeningKind.WINDOW, wall_id="W2", width_mm=2000, height_mm=1500, sill_height_mm=900, offset_mm=1000, tag="W-01"),
+                Opening(id="WIN2", kind=OpeningKind.WINDOW, wall_id="W2", width_mm=2000, height_mm=1500, sill_height_mm=900, offset_mm=5000, tag="W-02"),
+                Opening(id="WIN3", kind=OpeningKind.WINDOW, wall_id="W3", width_mm=2000, height_mm=1500, sill_height_mm=900, offset_mm=1000, tag="W-03"),
+                Opening(id="WIN4", kind=OpeningKind.WINDOW, wall_id="W3", width_mm=2000, height_mm=1500, sill_height_mm=900, offset_mm=5000, tag="W-04"),
             ],
         )
     else:  # industrial
         return BuildingModel(
-            building_type="industrial", building_name="WAREHOUSE UNIT 3A",
+            building_type=BuildingType.INDUSTRIAL, building_name="WAREHOUSE UNIT 3A",
             floors=1, scale="1:200",
             rooms=[
-                Room(id="R1", name="Warehouse", area_m2=120, doors=2, windows=3, floor_finish="concrete", wall_finish="paint", ceiling_finish="gypsum_board"),
-                Room(id="R2", name="Office", area_m2=20, doors=1, windows=1, floor_finish="vinyl", wall_finish="paint", ceiling_finish="gypsum_board"),
+                Room(id="R1", name="Warehouse", area_m2=120, doors=2, windows=3, floor_finish=FinishMaterial.CONCRETE, wall_finish=FinishMaterial.PAINT, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
+                Room(id="R2", name="Office", area_m2=20, doors=1, windows=1, floor_finish=FinishMaterial.VINYL, wall_finish=FinishMaterial.PAINT, ceiling_finish=FinishMaterial.GYPSUM_BOARD),
             ],
             walls=[
-                Wall(id="W1", type="external", material="steel_frame", thickness_mm=300, height_mm=6000, from_=[0, 0], to=[15000, 0]),
-                Wall(id="W2", type="external", material="steel_frame", thickness_mm=300, height_mm=6000, from_=[15000, 0], to=[15000, 10000]),
-                Wall(id="W3", type="external", material="steel_frame", thickness_mm=300, height_mm=6000, from_=[15000, 10000], to=[0, 10000]),
-                Wall(id="W4", type="external", material="steel_frame", thickness_mm=300, height_mm=6000, from_=[0, 10000], to=[0, 0]),
-                Wall(id="W5", type="internal", material="timber_frame", thickness_mm=120, height_mm=3000, from_=[5000, 7000], to=[5000, 10000]),
-                Wall(id="W6", type="internal", material="timber_frame", thickness_mm=120, height_mm=3000, from_=[0, 7000], to=[5000, 7000]),
+                wall("W1", WallType.EXTERNAL, WallMaterial.STEEL_FRAME, 300, (0, 0), (15000, 0), 6000),
+                wall("W2", WallType.EXTERNAL, WallMaterial.STEEL_FRAME, 300, (15000, 0), (15000, 10000), 6000),
+                wall("W3", WallType.EXTERNAL, WallMaterial.STEEL_FRAME, 300, (15000, 10000), (0, 10000), 6000),
+                wall("W4", WallType.EXTERNAL, WallMaterial.STEEL_FRAME, 300, (0, 10000), (0, 0), 6000),
+                wall("W5", WallType.INTERNAL, WallMaterial.TIMBER_FRAME, 120, (5000, 7000), (5000, 10000)),
+                wall("W6", WallType.INTERNAL, WallMaterial.TIMBER_FRAME, 120, (0, 7000), (5000, 7000)),
             ],
             openings=[
-                Opening(id="D1", kind="door", wall_id="W1", width_mm=3000, height_mm=4000, offset_mm=4000, tag="D-01"),
-                Opening(id="D2", kind="door", wall_id="W5", width_mm=900, height_mm=2100, offset_mm=500, tag="D-02"),
-                Opening(id="WIN1", kind="window", wall_id="W2", width_mm=1800, height_mm=1200, sill_height_mm=1200, offset_mm=2000, tag="W-01"),
-                Opening(id="WIN2", kind="window", wall_id="W3", width_mm=1800, height_mm=1200, sill_height_mm=1200, offset_mm=3000, tag="W-02"),
+                Opening(id="D1", kind=OpeningKind.DOOR, wall_id="W1", width_mm=3000, height_mm=4000, offset_mm=4000, tag="D-01"),
+                Opening(id="D2", kind=OpeningKind.DOOR, wall_id="W5", width_mm=900, height_mm=2100, offset_mm=500, tag="D-02"),
+                Opening(id="WIN1", kind=OpeningKind.WINDOW, wall_id="W2", width_mm=1800, height_mm=1200, sill_height_mm=1200, offset_mm=2000, tag="W-01"),
+                Opening(id="WIN2", kind=OpeningKind.WINDOW, wall_id="W3", width_mm=1800, height_mm=1200, sill_height_mm=1200, offset_mm=3000, tag="W-02"),
             ],
         )

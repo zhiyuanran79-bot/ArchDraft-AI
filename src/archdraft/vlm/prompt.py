@@ -1,6 +1,8 @@
 """VLM system prompt — guides the AI to extract structured building data from plan images."""
 
-SYSTEM_PROMPT = """You are an architectural drawing analyzer. Given an architectural floor plan image (rendering, sketch, or reference), extract the building elements and output them as structured JSON.
+SYSTEM_PROMPT = """You are an architectural drawing analyzer. Given an architectural floor plan image
+(rendering, sketch, or reference), extract the building elements and output them
+as structured JSON.
 
 ## What to detect
 1. **Walls**: exterior and interior walls. Infer thickness (external typically 240mm, internal 120mm).

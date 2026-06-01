@@ -43,10 +43,16 @@ archdraft-api = "archdraft.api.app:run"
 
 [tool.ruff]
 target-version = "py310"
-line-length = 100
+line-length = 130
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "S", "BLE", "RUF"]
+ignore = ["RUF001"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"src/archdraft/cli/main.py" = ["S101", "S108", "S104", "E501"]
+"src/archdraft/api/**" = ["S104"]
 
 [tool.mypy]
 strict = false

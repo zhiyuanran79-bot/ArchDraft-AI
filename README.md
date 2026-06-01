@@ -3,7 +3,7 @@
 **AI-Powered Construction Document Generation** — Convert building descriptions or floor plan images into professional-grade DXF construction drawing sets.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 
 ## What It Does
 
@@ -29,23 +29,44 @@ ArchDraft-AI generates **production-quality construction drawing sets** (建施�
 ## Quick Start
 
 ```bash
-# Install
+# Install for development
 git clone https://github.com/yourname/ArchDraft-AI.git
 cd ArchDraft-AI
-pip install -r archdraft/requirements.txt
+python -m pip install -e ".[dev,api]"
 
-# Generate a full construction drawing set (12 sheets)
-python -m archdraft.generate --type residential --output ./output --png
+# Generate an architectural drawing set
+archdraft generate --type residential --output ./output
+
+# Generate architectural + structural + MEP sheets
+archdraft generate --type residential --output ./output --full
 
 # Available types: residential, commercial, industrial
 ```
 
+### API Runtime
+
+```bash
+# Local API server
+ARCHDRAFT_OUTPUT_DIR=./output \
+ARCHDRAFT_CORS_ORIGINS=http://localhost:3000 \
+archdraft-api
+```
+
+Runtime settings:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ARCHDRAFT_OUTPUT_DIR` | system temp `archdraft` directory | Base directory for generated API outputs |
+| `ARCHDRAFT_CORS_ORIGINS` | empty | Comma-separated allowed browser origins; empty disables CORS middleware |
+| `ARCHDRAFT_HOST` | `127.0.0.1` | API bind host |
+| `ARCHDRAFT_PORT` | `8000` | API bind port |
+| `ARCHDRAFT_STRICT_GENERATION` | `false` | If true, any sheet failure aborts the request |
+
 ## Python API
 
 ```python
-from archdraft.schemas import BuildingModel, Room, Wall, Opening
-from archdraft.construction_plan import generate_construction_floor_plan
-from archdraft.structural import generate_structural_docs
+from archdraft.core.registry import SheetRegistry
+from archdraft.schemas import BuildingModel, Opening, Room, Wall
 
 # Build your building model
 model = BuildingModel(
@@ -59,9 +80,10 @@ model = BuildingModel(
                       width_mm=1000, height_mm=2100, offset_mm=2000, tag="M1021")],
 )
 
-# Generate architectural + structural drawings
-generate_construction_floor_plan(model, "./output", "job-001")
-generate_structural_docs(model, "./output", "job-001")
+# Generate drawings through the registered sheet generators
+registry = SheetRegistry.with_defaults()
+results = registry.generate_all(model, "./output/job-001", "job-001", strict=True)
+print(results)
 ```
 
 ## Standards Implemented
@@ -75,18 +97,16 @@ generate_structural_docs(model, "./output", "job-001")
 ## Architecture
 
 ```
-archdraft/
-├── schemas.py           # Pydantic data models (BuildingModel, Room, Wall, Opening, etc.)
-├── construction_plan.py # A-101 production-grade floor plan generator
-├── writer.py            # DXF writer, elevations, sections, schedules
-├── writer_v2.py         # Enhanced v2 writer
-├── detail_writer.py     # A-5xx construction details (1:20 scale)
-├── structural.py        # S-xxx structural drawings
-├── rules_engine.py      # YAML-based rule engine
+src/archdraft/
+├── api/                 # FastAPI app and route models
+├── cli/                 # Click CLI entry point
+├── core/                # Registry, errors, logging, coordinates
+├── dxf/                 # Shared DXF writer and drawing helpers
 ├── rules/pack_v0.yaml   # Standard rule pack (layers, linetypes, materials, text heights)
-├── vlm_prompt.py        # VLM system prompt for image analysis
-├── vlm_client.py        # VLM client (mock + OpenAI-compatible)
-└── generate.py          # CLI entry point
+├── sheets/              # Sheet generators for architectural, structural, schedules, MEP
+├── vlm/                 # VLM prompt and OpenAI-compatible client
+├── config.py            # Runtime settings and drafting constants
+└── schemas.py           # Pydantic data models
 ```
 
 ## Contributing

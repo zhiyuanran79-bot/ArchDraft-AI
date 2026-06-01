@@ -3,10 +3,14 @@
 import math
 import os
 
-from archdraft.dxf.writer import DXFWriter
-from archdraft.dxf.hatching import hatch_cross, HATCH_FUNCS
-from archdraft.dxf.grid import draw_axis_grid
 from ezdxf.enums import TextEntityAlignment
+
+from archdraft.core.logging import get_logger
+from archdraft.dxf.grid import draw_axis_grid
+from archdraft.dxf.hatching import HATCH_FUNCS, hatch_cross
+from archdraft.dxf.writer import DXFWriter
+
+logger = get_logger(__name__)
 
 
 def generate_floor_plan(model, output_dir, job_id):
@@ -78,7 +82,7 @@ def generate_floor_plan(model, output_dir, job_id):
                 "A-WALL-PATT",
             )
         except Exception:
-            pass
+            logger.exception("Failed to hatch wall %s", w.id)
 
         wt_label = "W1" if w.type.value == "external" else "W2" if w.type.value == "internal" else "W3"
         mx, my = (x1 + x2) / 2 + nx * 250, (y1 + y2) / 2 + ny * 250
@@ -135,8 +139,8 @@ def generate_floor_plan(model, output_dir, job_id):
     if n == 1:
         positions = [((min_x + max_x) / 2 + shift_x, (min_y + max_y) / 2 + shift_y)]
     else:
-        cols = int(math.ceil(math.sqrt(n)))
-        rows = int(math.ceil(n / cols))
+        cols = math.ceil(math.sqrt(n))
+        rows = math.ceil(n / cols)
         cw = (max_x - min_x) / cols
         ch = (max_y - min_y) / rows
         positions = [(min_x + cw * (i % cols + 0.5) + shift_x,
@@ -280,7 +284,7 @@ def generate_floor_plan(model, output_dir, job_id):
         (title_x, title_y), align=TextEntityAlignment.MIDDLE_CENTER)
     msp.add_line((title_x - 3000, title_y - 800), (title_x + 3000, title_y - 800),
                  dxfattribs={"layer": "A-TTLB-BORD"})
-    msp.add_text(f"比例 1:100", height=writer.text_h("title_small"),
+    msp.add_text("比例 1:100", height=writer.text_h("title_small"),
                  dxfattribs={"layer": "A-ANNO-TEXT"}).set_placement(
         (title_x, title_y - 1200), align=TextEntityAlignment.MIDDLE_CENTER)
 

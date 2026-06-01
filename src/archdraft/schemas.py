@@ -8,9 +8,9 @@ Models cover the major sheets in a construction drawing set per AIA/NCS conventi
 """
 
 from enum import Enum
-from typing import Literal, Optional
-from pydantic import BaseModel, Field
+from typing import Literal
 
+from pydantic import BaseModel, Field
 
 # ── Enums ────────────────────────────────────────────────────────────────────
 
@@ -185,7 +185,7 @@ class BuildingElevation(BaseModel):
     width_mm: float
     ridge_height_mm: float = Field(default=6000)
     eave_height_mm: float = Field(default=3000)
-    floor_heights_mm: list[float] = Field(default_factory=lambda: [0, 3000])
+    floor_heights_mm: list[float] = Field(default_factory=lambda: [0.0, 3000.0])
     grade_offset_mm: float = Field(default=300)
     openings: list[dict] = Field(default_factory=list)
     materials: dict[str, ElevationMaterial] = Field(default_factory=dict)
@@ -286,6 +286,6 @@ class BuildingModel(BaseModel):
     # Sections
     sections: list[BuildingSection] = Field(default_factory=list)
     # Schedules
-    door_schedule: Optional[DoorSchedule] = None
-    window_schedule: Optional[WindowSchedule] = None
-    room_finish_schedule: Optional[RoomFinishSchedule] = None
+    door_schedule: DoorSchedule | None = None
+    window_schedule: WindowSchedule | None = None
+    room_finish_schedule: RoomFinishSchedule | None = None

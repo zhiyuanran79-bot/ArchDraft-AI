@@ -1,8 +1,9 @@
 """Health check endpoint."""
 
+from fastapi import APIRouter
+
 from archdraft import __version__
 from archdraft.api.models import HealthResponse
-from fastapi import APIRouter
 
 router = APIRouter(tags=["health"])
 

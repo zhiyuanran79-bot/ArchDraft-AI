@@ -1,3 +1,54 @@
+"""Runtime configuration and drafting constants for ArchDraft-AI."""
+
+from __future__ import annotations
+
+import os
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+
+def parse_bool(value: str | None) -> bool:
+    """Parse common environment-style truthy values."""
+    return value is not None and value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _parse_csv(value: str | None) -> list[str]:
+    if not value:
+        return []
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
+@dataclass(frozen=True)
+class ArchDraftSettings:
+    """Production runtime settings loaded from environment variables."""
+
+    output_dir: Path = Path(tempfile.gettempdir()) / "archdraft"
+    cors_origins: list[str] | None = None
+    host: str = "127.0.0.1"
+    port: int = 8000
+    strict_generation: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "output_dir", Path(self.output_dir).expanduser())
+        object.__setattr__(self, "cors_origins", list(self.cors_origins or []))
+
+    def job_output_dir(self, job_id: str) -> Path:
+        """Return the output directory for a validated job ID."""
+        return self.output_dir / job_id
+
+
+def get_settings() -> ArchDraftSettings:
+    """Load settings from process environment."""
+    return ArchDraftSettings(
+        output_dir=Path(os.environ.get("ARCHDRAFT_OUTPUT_DIR", Path(tempfile.gettempdir()) / "archdraft")),
+        cors_origins=_parse_csv(os.environ.get("ARCHDRAFT_CORS_ORIGINS")),
+        host=os.environ.get("ARCHDRAFT_HOST", "127.0.0.1"),
+        port=int(os.environ.get("ARCHDRAFT_PORT", "8000")),
+        strict_generation=parse_bool(os.environ.get("ARCHDRAFT_STRICT_GENERATION")),
+    )
+
+
 # ── Sheet geometry ───────────────────────────────────────────────────
 SHEET_A3_W = 420
 SHEET_A3_H = 297

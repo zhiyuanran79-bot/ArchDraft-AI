@@ -6,8 +6,8 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from archdraft.schemas import BuildingModel
     from archdraft.dxf.writer import DXFWriter
+    from archdraft.schemas import BuildingModel
 
 
 class BaseSheetGenerator(ABC):

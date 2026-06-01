@@ -2,9 +2,9 @@
 
 import os
 
-from archdraft.dxf.writer import DXFWriter
-from archdraft.dxf.title_block import add_title_block
 from archdraft.dxf.tables import draw_table
+from archdraft.dxf.title_block import add_title_block
+from archdraft.dxf.writer import DXFWriter
 
 
 def generate_schedules(model, output_dir, job_id):

@@ -1,12 +1,13 @@
 """Tests for the FastAPI generation endpoints."""
 from __future__ import annotations
 
-import json
+from pathlib import Path
 
-import pytest
 from fastapi.testclient import TestClient
 
-from archdraft.api.app import app
+from archdraft.api.app import app, create_app
+from archdraft.config import ArchDraftSettings
+from archdraft.core.errors import GenerationError
 from archdraft.schemas import BuildingModel, Room, Wall
 
 client = TestClient(app)
@@ -63,3 +64,55 @@ class TestGenerateEndpoint:
     def test_generate_missing_field(self):
         resp = client.post("/generate", json={"model_json": "{}"})
         assert resp.status_code == 400
+
+    def test_generate_rejects_unsafe_job_id(self):
+        resp = client.post(
+            "/generate",
+            json={"model_json": self._valid_json(), "job_id": "../../etc/passwd"},
+        )
+        assert resp.status_code == 400
+        assert "Invalid job_id" in resp.json()["detail"]
+
+    def test_generate_uses_configured_output_root(self, monkeypatch, tmp_path: Path):
+        class DummyRegistry:
+            def architectural(self):
+                return self
+
+            def generate_all(self, model, output_dir, job_id, strict=False):
+                path = Path(output_dir) / "A-999.dxf"
+                path.write_text("DXF")
+                return {"A-999": str(path)}
+
+        monkeypatch.setattr("archdraft.api.routes.generation.SheetRegistry.with_defaults", lambda: DummyRegistry())
+        local_app = create_app(ArchDraftSettings(output_dir=tmp_path))
+        local_client = TestClient(local_app)
+
+        resp = local_client.post(
+            "/generate",
+            json={"model_json": self._valid_json(), "job_id": "job-001"},
+        )
+
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["output_dir"] == str(tmp_path / "job-001")
+        assert all(str(tmp_path / "job-001") in sheet["file_path"] for sheet in data["sheets"])
+
+    def test_generate_returns_stable_error_for_generation_failure(self, monkeypatch, tmp_path: Path):
+        class FailingRegistry:
+            def architectural(self):
+                return self
+
+            def generate_all(self, model, output_dir, job_id, strict=False):
+                raise GenerationError("A-999", "boom")
+
+        monkeypatch.setattr("archdraft.api.routes.generation.SheetRegistry.with_defaults", lambda: FailingRegistry())
+        local_app = create_app(ArchDraftSettings(output_dir=tmp_path, strict_generation=True))
+        local_client = TestClient(local_app)
+
+        resp = local_client.post(
+            "/generate",
+            json={"model_json": self._valid_json(), "job_id": "job-fail"},
+        )
+
+        assert resp.status_code == 500
+        assert resp.json()["detail"]["error"] == "generation_failed"

@@ -4,8 +4,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from archdraft.core.errors import GenerationError
+from archdraft.core.logging import get_logger
+
+logger = get_logger(__name__)
+
 if TYPE_CHECKING:
     from collections.abc import Callable
+
     from archdraft.schemas import BuildingModel
 
     SheetGenerator = Callable[[BuildingModel, str, str], dict[str, str] | str | None]
@@ -68,11 +74,18 @@ class SheetRegistry:
         model: BuildingModel,
         output_dir: str,
         job_id: str,
+        strict: bool = False,
     ) -> dict[str, str]:
         """Run every registered generator. Returns {sheet_id: filepath}."""
         results: dict[str, str] = {}
         for sid, gen in self._generators.items():
-            result = gen(model, output_dir, job_id)
+            try:
+                result = gen(model, output_dir, job_id)
+            except Exception as e:
+                if strict:
+                    raise GenerationError(sid, "generation failed", e) from e
+                logger.exception("Sheet %s generation failed; skipping", sid)
+                continue
             if isinstance(result, dict):
                 results.update(result)
             elif isinstance(result, str):
@@ -86,13 +99,13 @@ class SheetRegistry:
         Lazy-imports each generator to avoid circular imports at
         package-init time.
         """
-        from archdraft.sheets.plan import generate_floor_plan
-        from archdraft.sheets.elevations import generate_elevations
-        from archdraft.sheets.sections import generate_sections
-        from archdraft.sheets.schedules import generate_schedules
         from archdraft.sheets.details import generate_details
-        from archdraft.sheets.structural import generate_structural
+        from archdraft.sheets.elevations import generate_elevations
         from archdraft.sheets.mep import generate_mep
+        from archdraft.sheets.plan import generate_floor_plan
+        from archdraft.sheets.schedules import generate_schedules
+        from archdraft.sheets.sections import generate_sections
+        from archdraft.sheets.structural import generate_structural
 
         reg = SheetRegistry()
         reg.register("A-101", generate_floor_plan)

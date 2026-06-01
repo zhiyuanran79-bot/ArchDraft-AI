@@ -3,10 +3,11 @@
 import math
 import os
 
-from archdraft.dxf.writer import DXFWriter
-from archdraft.dxf.title_block import add_title_block
-from archdraft.dxf.hatching import hatch_rect, hatch_cross, HATCH_FUNCS
 from ezdxf.enums import TextEntityAlignment
+
+from archdraft.dxf.hatching import HATCH_FUNCS, hatch_cross, hatch_rect
+from archdraft.dxf.title_block import add_title_block
+from archdraft.dxf.writer import DXFWriter
 
 
 def generate_details(model, output_dir, job_id):
@@ -125,7 +126,6 @@ def _draw_foundation_detail(writer, model, output_dir, job_id):
     ftg_w, ftg_h = 800, 400
     stem_w, stem_h = 240, 1200
     gravel_t = 150
-    drain_dia = 100
 
     ftg_left = ox
     ftg_right = ox + ftg_w * sf
@@ -179,7 +179,6 @@ def _draw_roof_eave_detail(writer, model, output_dir, job_id):
 
     wall_top_y = oy
     wall_x = ox
-    wall_w = 240 * sf
     top_plate_y = wall_top_y + 45 * sf
 
     rafter_start_x = wall_x + 50

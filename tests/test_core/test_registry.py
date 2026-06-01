@@ -1,11 +1,18 @@
 """Tests for the SheetRegistry."""
 from __future__ import annotations
 
+import pytest
+
+from archdraft.core.errors import GenerationError
 from archdraft.core.registry import SheetRegistry
 
 
 def _dummy_gen(model, output_dir, job_id):
-    return {"A-999": "/tmp/test.dxf"}
+    return {"A-999": f"{output_dir}/test.dxf"}
+
+
+def _failing_gen(model, output_dir, job_id):
+    raise RuntimeError("sheet exploded")
 
 
 class TestSheetRegistry:
@@ -58,12 +65,30 @@ class TestSheetRegistry:
         assert all_reg.get("A-101") is _dummy_gen
         assert all_reg.get("S-101") is _dummy_gen
 
-    def test_generate_all(self, sample_model):
+    def test_generate_all(self, sample_model, tmp_path):
         r = SheetRegistry()
         r.register("A-999", _dummy_gen)
-        results = r.generate_all(sample_model, "/tmp", "test")
+        results = r.generate_all(sample_model, str(tmp_path), "test")
         assert "A-999" in results
-        assert results["A-999"] == "/tmp/test.dxf"
+        assert results["A-999"] == f"{tmp_path}/test.dxf"
+
+    def test_generate_all_omits_failed_sheets_by_default(self, sample_model, tmp_path):
+        r = SheetRegistry()
+        r.register("A-999", _dummy_gen)
+        r.register("A-998", _failing_gen)
+
+        results = r.generate_all(sample_model, str(tmp_path), "test")
+
+        assert results == {"A-999": f"{tmp_path}/test.dxf"}
+
+    def test_generate_all_raises_generation_error_in_strict_mode(self, sample_model, tmp_path):
+        r = SheetRegistry()
+        r.register("A-998", _failing_gen)
+
+        with pytest.raises(GenerationError) as exc:
+            r.generate_all(sample_model, str(tmp_path), "test", strict=True)
+
+        assert exc.value.sheet_id == "A-998"
 
     def test_with_defaults(self):
         r = SheetRegistry.with_defaults()

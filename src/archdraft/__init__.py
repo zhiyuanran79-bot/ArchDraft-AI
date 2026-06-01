@@ -2,6 +2,14 @@
 
 __version__ = "0.2.0"
 
+# Core utilities
+from archdraft.core.registry import SheetRegistry
+
+# DXF infrastructure
+from archdraft.dxf.writer import DXFWriter
+
+# Rules
+from archdraft.rules.engine import RuleEngine, get_default_engine
 from archdraft.schemas import (
     BuildingElevation,
     BuildingModel,
@@ -15,15 +23,6 @@ from archdraft.schemas import (
     WindowSchedule,
 )
 
-# Core utilities
-from archdraft.core.registry import SheetRegistry
-
-# DXF infrastructure
-from archdraft.dxf.writer import DXFWriter
-
-# Rules
-from archdraft.rules.engine import RuleEngine, get_default_engine
-
 # VLM
 from archdraft.vlm.client import MockVLMClient, OpenAIVLMClient, VLMClient, get_vlm_client
 
@@ -32,27 +31,22 @@ from archdraft.vlm.client import MockVLMClient, OpenAIVLMClient, VLMClient, get_
 # archdraft.api.app   — FastAPI server
 
 __all__ = [
-    # Schemas
-    "BuildingModel",
-    "Room",
-    "Wall",
-    "Opening",
-    "BuildingSection",
-    "StructuralElement",
     "BuildingElevation",
-    "DoorSchedule",
-    "WindowSchedule",
-    "RoomFinishSchedule",
-    # Core
-    "SheetRegistry",
-    # DXF
+    "BuildingModel",
+    "BuildingSection",
     "DXFWriter",
-    # Rules
-    "RuleEngine",
-    "get_default_engine",
-    # VLM
-    "VLMClient",
+    "DoorSchedule",
     "MockVLMClient",
     "OpenAIVLMClient",
+    "Opening",
+    "Room",
+    "RoomFinishSchedule",
+    "RuleEngine",
+    "SheetRegistry",
+    "StructuralElement",
+    "VLMClient",
+    "Wall",
+    "WindowSchedule",
+    "get_default_engine",
     "get_vlm_client",
 ]

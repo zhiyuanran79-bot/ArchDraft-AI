@@ -38,9 +38,10 @@ class TestCLIBuiltins:
             assert result.exit_code == 0
 
     def test_generate_without_type_and_json(self):
-        result = self.runner.invoke(cli, ["generate", "--output", "/tmp"])
-        assert result.exit_code != 0
-        assert "Error" in result.output
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self.runner.invoke(cli, ["generate", "--output", tmp])
+            assert result.exit_code != 0
+            assert "Error" in result.output
 
     def test_generate_full_set(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -57,14 +58,14 @@ class TestCLIBuiltins:
             ])
             assert result.exit_code == 0
 
-    def test_preview_command(self):
+    def test_preview_command(self, monkeypatch):
+        monkeypatch.setattr("archdraft.cli.main._render_png", lambda sheet_id, path: None)
         with tempfile.TemporaryDirectory() as tmp:
             # First generate
             self.runner.invoke(cli, [
                 "generate", "--type", "residential", "--output", tmp,
             ])
             # Then preview with a JSON file
-            import json
             from archdraft.schemas import BuildingModel, Room, Wall
             model = BuildingModel(
                 building_type="residential", building_name="Prev", floors=1,

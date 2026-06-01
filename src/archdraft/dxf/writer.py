@@ -1,7 +1,7 @@
 """DXFWriter — shared DXF document setup (layers, linetypes) from rule pack."""
 
-import os
 import math
+import os
 
 import ezdxf
 from ezdxf import units
