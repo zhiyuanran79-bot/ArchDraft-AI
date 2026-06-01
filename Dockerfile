@@ -2,7 +2,7 @@
 # Build:   docker build --target cli -t archdraft:latest .
 # Run:     docker run --rm -v $PWD/output:/output archdraft generate --type residential -o /output
 # API:     docker build --target api -t archdraft-api:latest .
-# Run API: docker run --rm -p 8000:8000 archdraft-api
+# Run API: docker run --rm -p 8000:8000 -v $PWD/output:/output archdraft-api
 
 # ── Base stage ──────────────────────────────────────────────────────────────
 FROM python:3.12-slim AS base
@@ -29,6 +29,11 @@ CMD ["--help"]
 FROM base AS api
 
 RUN pip install --no-cache-dir ".[api]"
+
+ENV ARCHDRAFT_HOST=0.0.0.0 \
+    ARCHDRAFT_OUTPUT_DIR=/output
+
+RUN mkdir -p /output
 
 EXPOSE 8000
 

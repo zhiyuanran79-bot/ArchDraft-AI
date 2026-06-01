@@ -117,4 +117,13 @@ jobs:
           tags: archdraft-api:ci
 
       - name: Test API image
-        run: docker run --rm archdraft-api:ci --help
+        run: |
+          docker run --rm -d --name archdraft-api-ci -p 8000:8000 archdraft-api:ci
+          trap 'docker logs archdraft-api-ci || true; docker stop archdraft-api-ci || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail http://127.0.0.1:8000/health; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1

@@ -1,5 +1,10 @@
 """FastAPI application for ArchDraft-AI."""
 
+from __future__ import annotations
+
+import argparse
+from collections.abc import Sequence
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -44,9 +49,23 @@ def create_app(settings: ArchDraftSettings | None = None) -> FastAPI:
 app = create_app()
 
 
-def run() -> None:
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Run the ArchDraft-AI API server")
+    parser.add_argument("--host", help="Bind host. Defaults to ARCHDRAFT_HOST or 127.0.0.1.")
+    parser.add_argument("--port", type=int, help="Bind port. Defaults to ARCHDRAFT_PORT or 8000.")
+    parser.add_argument("--reload", action="store_true", help="Enable uvicorn reload for local development.")
+    return parser
+
+
+def run(argv: Sequence[str] | None = None) -> None:
     """Entry point for ``archdraft-api`` console script."""
     import uvicorn
 
+    args = _build_parser().parse_args(argv)
     settings = get_settings()
-    uvicorn.run("archdraft.api.app:app", host=settings.host, port=settings.port, reload=False)
+    uvicorn.run(
+        "archdraft.api.app:app",
+        host=args.host or settings.host,
+        port=args.port or settings.port,
+        reload=args.reload,
+    )

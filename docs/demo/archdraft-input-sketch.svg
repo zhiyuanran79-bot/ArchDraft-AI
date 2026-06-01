@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="680" viewBox="0 0 980 680" role="img" aria-label="ArchDraft sample input sketch">
+  <defs>
+    <filter id="paper-noise" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="8" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="table" tableValues="0 0.08"/>
+      </feComponentTransfer>
+      <feBlend in="SourceGraphic" mode="multiply"/>
+    </filter>
+    <style>
+      .paper { fill: #fbf7ef; }
+      .shadow { fill: #d8d1c5; opacity: 0.45; }
+      .pencil { fill: none; stroke: #27313a; stroke-linecap: round; stroke-linejoin: round; }
+      .thin { stroke-width: 4; opacity: 0.82; }
+      .wall { stroke-width: 14; }
+      .dash { stroke-dasharray: 14 10; }
+      .blue { stroke: #406d9a; }
+      .note { fill: #29313a; font: 17px "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; }
+      .small { fill: #5f6872; font: 13px "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; }
+      .label { fill: #1f2933; font: 18px "Helvetica Neue", Arial, sans-serif; font-weight: 700; letter-spacing: 0; }
+    </style>
+  </defs>
+  <rect width="980" height="680" fill="#ece6db"/>
+  <rect x="75" y="44" width="830" height="585" rx="8" class="shadow"/>
+  <g filter="url(#paper-noise)">
+    <rect x="60" y="32" width="830" height="585" rx="8" class="paper"/>
+    <text x="94" y="88" class="label">INPUT: rough residential plan intent</text>
+    <text x="94" y="114" class="small">Example input could be a sketch, scan, or JSON model. This is illustrative, not a generated run.</text>
+
+    <g transform="translate(126 160) rotate(-1.2 350 220)">
+      <path d="M 0 0 L 680 0 L 680 420 L 0 420 Z" class="pencil wall"/>
+      <path d="M 365 0 L 365 420" class="pencil wall"/>
+      <path d="M 365 210 L 680 210" class="pencil wall"/>
+      <path d="M 610 12 L 610 210" class="pencil wall"/>
+      <path d="M 0 315 L 270 315" class="pencil wall"/>
+
+      <path d="M 96 -7 L 178 -7" class="pencil thin blue"/>
+      <path d="M 506 -7 L 610 -7" class="pencil thin blue"/>
+      <path d="M 688 96 L 688 170" class="pencil thin blue"/>
+      <path d="M 688 260 L 688 340" class="pencil thin blue"/>
+      <path d="M -8 86 L -8 190" class="pencil thin blue"/>
+
+      <path d="M 365 84 C 414 86 442 114 446 162" class="pencil thin"/>
+      <path d="M 518 210 C 516 255 488 281 445 285" class="pencil thin"/>
+      <path d="M 610 118 C 578 121 553 144 552 179" class="pencil thin"/>
+      <path d="M 190 315 C 190 282 217 252 253 252" class="pencil thin"/>
+
+      <text x="84" y="154" class="note">LIVING + DINING</text>
+      <text x="92" y="180" class="small">31.3 m2</text>
+      <text x="452" y="106" class="note">BED 2</text>
+      <text x="455" y="132" class="small">12.9 m2</text>
+      <text x="444" y="316" class="note">MASTER BED</text>
+      <text x="448" y="342" class="small">15.0 m2</text>
+      <text x="620" y="103" class="note" transform="rotate(90 620 103)">BATH</text>
+      <text x="618" y="264" class="note" transform="rotate(90 618 264)">KITCHEN</text>
+      <text x="94" y="370" class="note">ENTRY</text>
+
+      <path d="M 18 444 L 665 438" class="pencil thin dash"/>
+      <path d="M 0 432 L 0 456 M 680 426 L 680 450" class="pencil thin"/>
+      <text x="282" y="480" class="small">overall 11 000 mm</text>
+      <path d="M -44 0 L -50 420" class="pencil thin dash"/>
+      <path d="M -58 0 L -32 0 M -64 420 L -38 420" class="pencil thin"/>
+      <text x="-92" y="240" class="small" transform="rotate(-90 -92 240)">7 000 mm</text>
+    </g>
+
+    <g transform="translate(114 560)">
+      <circle cx="0" cy="0" r="5" fill="#406d9a"/>
+      <text x="18" y="6" class="small">Input intent: walls, rooms, openings, approximate dimensions, and labels.</text>
+    </g>
+  </g>
+</svg>

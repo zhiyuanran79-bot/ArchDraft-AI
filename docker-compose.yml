@@ -16,6 +16,8 @@ services:
     ports:
       - "8000:8000"
     environment:
+      - ARCHDRAFT_HOST=0.0.0.0
+      - ARCHDRAFT_OUTPUT_DIR=/output
       - VLM_MODE=mock
       - VLM_API_KEY=
     volumes:
